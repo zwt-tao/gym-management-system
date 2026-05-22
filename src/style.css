@@ -1,0 +1,98 @@
+/* ============================================
+   设计系统 — CSS 自定义属性（CSS Variables）
+   所有颜色、间距、阴影都在这里集中管理
+   ============================================ */
+
+:root {
+  /* ----- 主色系（健身主题：活力橙） ----- */
+  --color-primary: #f97316;
+  --color-primary-hover: #ea580c;
+  --color-primary-light: rgba(249, 115, 22, 0.12);
+  --color-primary-glow: rgba(249, 115, 22, 0.25);
+
+  /* ----- 侧边栏（浅色毛玻璃风格，与顶栏统一） ----- */
+  --sidebar-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-text: #6b7280;
+  --sidebar-text-active: var(--color-primary);
+  --sidebar-hover-bg: rgba(0, 0, 0, 0.04);
+  --sidebar-active-bg: var(--color-primary-light);
+  --sidebar-active-border: var(--color-primary);
+  --sidebar-width: 240px;
+
+  /* ----- 顶栏颜色 ----- */
+  --header-height: 64px;
+  --header-bg: rgba(255, 255, 255, 0.55);
+  --header-backdrop: blur(16px);
+
+  /* ----- 内容区颜色 ----- */
+  --content-bg: #f0f2f5;
+  --card-bg: #ffffff;
+
+  /* ----- 文字颜色 ----- */
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+
+  /* ----- 边框与分割线 ----- */
+  --border-color: #e5e7eb;
+
+  /* ----- 阴影层级（由浅到深） ----- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+  /* ----- 圆角 ----- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ----- 过渡动画 ----- */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* ----- 字体 ----- */
+  --font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, sans-serif;
+}
+
+/* ============================================
+   全局样式重置
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background-color: var(--content-bg);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+/* 滚动条美化（Webkit 内核浏览器） */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
