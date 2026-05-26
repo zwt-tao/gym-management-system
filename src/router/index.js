@@ -40,10 +40,22 @@ const routes = [
         meta: { title: '会员管理', icon: '👤' },
       },
       {
+        path: 'members/:id',
+        name: 'MemberDetail',
+        component: () => import('@/views/member/MemberDetail.vue'),
+        meta: { title: '会员详情' },
+      },
+      {
         path: 'coaches',
         name: 'Coaches',
         component: () => import('@/views/coach/CoachList.vue'),
         meta: { title: '教练管理', icon: '🏋️' },
+      },
+      {
+        path: 'coaches/:id',
+        name: 'CoachDetail',
+        component: () => import('@/views/coach/CoachDetail.vue'),
+        meta: { title: '教练详情' },
       },
       {
         path: 'courses',
