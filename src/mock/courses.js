@@ -1,11 +1,13 @@
 import { reactive } from 'vue'
+import { loadData } from '@/utils/storage'
 
 /*
   课程 mock 数据 — 模拟数据库中的课程表
   coachId 关联 coaches 表中的教练
+  数据优先从 localStorage 读取（持久化），首次访问时使用下面的默认数据
 */
 
-export const courses = reactive([
+const defaults = [
   {
     id: 1,
     name: '燃脂搏击操',
@@ -78,7 +80,9 @@ export const courses = reactive([
     status: 'inactive',
     description: '基础拳击动作教学和实战对抗',
   },
-])
+]
+
+export const courses = reactive(loadData('courses', defaults))
 
 /* 获取课程总数 */
 export function getCourseCount() {

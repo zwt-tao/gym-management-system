@@ -22,6 +22,14 @@ const users = [
     role: 'coach',
     avatar: '张',
   },
+  {
+    id: 3,
+    username: 'staff01',
+    password: '123456',
+    nickname: '李前台',
+    role: 'staff',
+    avatar: '李',
+  },
 ]
 
 /*

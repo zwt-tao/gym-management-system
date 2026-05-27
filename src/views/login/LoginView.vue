@@ -129,7 +129,7 @@
 
       <!-- 底部提示 -->
       <p class="login-card__hint">
-        {{ mode === 'login' ? '演示账号：admin / 123456' : '注册后可在登录页使用新账号登录' }}
+        {{ mode === 'login' ? '演示账号：admin / coach01 / staff01，密码均为 123456' : '注册后可在登录页使用新账号登录' }}
       </p>
     </div>
   </div>

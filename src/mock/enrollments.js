@@ -1,12 +1,14 @@
 import { reactive } from 'vue'
+import { loadData, saveData } from '@/utils/storage'
 
 /*
   报名数据 — 连接会员和课程
   每条记录表示一个会员报名了一门课程
   enrolledCount 由这里的实际数据自动计算，不再手动维护
+  数据优先从 localStorage 读取（持久化），首次访问时使用下面的默认数据
 */
 
-export const enrollments = reactive([
+const defaults = [
   // 燃脂搏击操 (id=1, 28人报名)
   { id: 1,  memberId: 1, courseId: 1, enrollDate: '2026-02-10' },
   { id: 2,  memberId: 2, courseId: 1, enrollDate: '2026-03-05' },
@@ -36,7 +38,9 @@ export const enrollments = reactive([
 
   // 拳击基础 (id=6, 已停课，7人报名)
   { id: 18, memberId: 7, courseId: 6, enrollDate: '2026-03-15' },
-])
+]
+
+export const enrollments = reactive(loadData('enrollments', defaults))
 
 /* 获取某门课程的实际报名人数 */
 export function getEnrollmentCount(courseId) {
@@ -60,6 +64,7 @@ export function enrollMember(memberId, courseId) {
   const now = new Date()
   const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   enrollments.push({ id: newId, memberId, courseId, enrollDate: date })
+  saveData('enrollments', enrollments)
   return true
 }
 
@@ -68,6 +73,7 @@ export function unenrollMember(memberId, courseId) {
   const idx = enrollments.findIndex((e) => e.memberId === memberId && e.courseId === courseId)
   if (idx !== -1) {
     enrollments.splice(idx, 1)
+    saveData('enrollments', enrollments)
     return true
   }
   return false

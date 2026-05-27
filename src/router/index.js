@@ -1,10 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { canAccessRoute } from '@/utils/permissions'
 
 /*
   路由设计说明：
   - 登录页是独立路由（不需要侧边栏布局）
   - 其余页面嵌套在 AppLayout 里（带侧边栏 + 顶栏）
   - 嵌套路由通过 <router-view /> 在 AppLayout 里渲染子页面
+  - 角色权限通过 beforeEach 守卫 + canAccessRoute 实现
 */
 
 const routes = [
@@ -64,10 +66,28 @@ const routes = [
         meta: { title: '课程管理', icon: '📚' },
       },
       {
+        path: 'courses/:id',
+        name: 'CourseDetail',
+        component: () => import('@/views/course/CourseDetail.vue'),
+        meta: { title: '课程详情' },
+      },
+      {
         path: 'equipment',
         name: 'Equipment',
         component: () => import('@/views/equipment/EquipmentList.vue'),
         meta: { title: '器材管理', icon: '🔧' },
+      },
+      {
+        path: 'equipment/:id',
+        name: 'EquipmentDetail',
+        component: () => import('@/views/equipment/EquipmentDetail.vue'),
+        meta: { title: '器材详情' },
+      },
+      {
+        path: 'attendance',
+        name: 'Attendance',
+        component: () => import('@/views/attendance/AttendanceView.vue'),
+        meta: { title: '签到管理', icon: '✅' },
       },
     ],
   },
@@ -88,6 +108,7 @@ const router = createRouter({
 /*
   全局前置守卫 — 每次路由跳转前执行
   这是整个系统的"门禁"，检查用户是否有权限访问目标页面
+  两层检查：① 是否登录  ② 角色是否有权限
 */
 router.beforeEach((to, from, next) => {
   // 设置页面标题
@@ -95,22 +116,29 @@ router.beforeEach((to, from, next) => {
     ? `${to.meta.title} - 健身房管理系统`
     : '健身房管理系统'
 
-  // 直接从 localStorage 读取 token
-  // 为什么不用 Pinia store？路由守卫执行时太早，直接读 localStorage 更可靠
+  // 直接从 localStorage 读取 token（比 Pinia store 更早可用）
   const token = localStorage.getItem('token')
 
   // 情况 1：访问需要登录的页面，但没有 token → 跳转登录页
   if (to.meta.requiresAuth && !token) {
     next('/login')
+    return
   }
+
   // 情况 2：已登录却访问 /login → 跳转仪表盘（没必要再登录一次）
-  else if (to.path === '/login' && token) {
+  if (to.path === '/login' && token) {
     next('/dashboard')
+    return
   }
-  // 情况 3：正常放行
-  else {
-    next()
+
+  // 情况 3：已登录，但角色无权限访问目标页面 → 跳转仪表盘
+  if (to.meta.requiresAuth && token && !canAccessRoute(to.path)) {
+    next('/dashboard')
+    return
   }
+
+  // 情况 4：正常放行
+  next()
 })
 
 export default router

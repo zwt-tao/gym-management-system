@@ -1,10 +1,12 @@
 import { reactive } from 'vue'
+import { loadData } from '@/utils/storage'
 
 /*
   教练 mock 数据 — 模拟数据库中的教练表
+  数据优先从 localStorage 读取（持久化），首次访问时使用下面的默认数据
 */
 
-export const coaches = reactive([
+const defaults = [
   {
     id: 1,
     name: '张教练',
@@ -65,7 +67,9 @@ export const coaches = reactive([
     joinDate: '2023-01-01',
     avatar: '赵',
   },
-])
+]
+
+export const coaches = reactive(loadData('coaches', defaults))
 
 /* 获取教练总数 */
 export function getCoachCount() {

@@ -1,10 +1,12 @@
 import { reactive } from 'vue'
+import { loadData } from '@/utils/storage'
 
 /*
   器材 mock 数据 — 模拟数据库中的器材表
+  数据优先从 localStorage 读取（持久化），首次访问时使用下面的默认数据
 */
 
-export const equipment = reactive([
+const defaults = [
   {
     id: 1,
     name: '跑步机',
@@ -93,7 +95,9 @@ export const equipment = reactive([
     location: '有氧运动区',
     quantity: 5,
   },
-])
+]
+
+export const equipment = reactive(loadData('equipment', defaults))
 
 /* 获取器材总数（按数量累加） */
 export function getEquipmentCount() {

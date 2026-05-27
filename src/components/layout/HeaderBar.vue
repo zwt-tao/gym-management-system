@@ -18,9 +18,12 @@
       </button>
 
       <!-- 用户下拉 -->
-      <div class="header__user">
-        <div class="header__user-avatar">管</div>
-        <span class="header__user-name">管理员</span>
+      <div class="header__user" title="点击退出登录" @click="handleLogout">
+        <div class="header__user-avatar">{{ authStore.userInfo?.avatar || '?' }}</div>
+        <div class="header__user-info">
+          <span class="header__user-name">{{ authStore.userName }}</span>
+          <span class="header__user-role">{{ roleLabel(authStore.userRole) }}</span>
+        </div>
         <span class="header__user-arrow">▾</span>
       </div>
     </div>
@@ -30,10 +33,20 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { useAuth } from '@/composables/useAuth'
+import { roleLabel } from '@/utils/permissions'
+
+const route = useRoute()
+const authStore = useAuthStore()
+const { logout } = useAuth()
 
 // 从路由 meta 里读取当前页面标题
-const route = useRoute()
 const pageTitle = computed(() => route.meta?.title || '首页')
+
+function handleLogout() {
+  logout()
+}
 </script>
 
 <style scoped>
@@ -136,10 +149,21 @@ const pageTitle = computed(() => route.meta?.title || '首页')
   align-items: center;
   justify-content: center;
 }
+.header__user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
 .header__user-name {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-primary);
   font-weight: 500;
+  line-height: 1.3;
+}
+.header__user-role {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
 }
 .header__user-arrow {
   font-size: 12px;

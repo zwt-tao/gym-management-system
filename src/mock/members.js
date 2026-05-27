@@ -1,12 +1,14 @@
 import { reactive } from 'vue'
+import { loadData } from '@/utils/storage'
 
 /*
   会员 mock 数据 — 模拟数据库中的会员表
   使用 reactive() 包装，后续 CRUD 操作可以直接 push/splice
+  数据优先从 localStorage 读取（持久化），首次访问时使用下面的默认数据
   有了真实后端后，删除此文件即可
 */
 
-export const members = reactive([
+const defaults = [
   {
     id: 1,
     name: '李明',
@@ -91,7 +93,9 @@ export const members = reactive([
     joinDate: '2025-11-01',
     avatar: '周',
   },
-])
+]
+
+export const members = reactive(loadData('members', defaults))
 
 /* 获取会员总数 */
 export function getMemberCount() {

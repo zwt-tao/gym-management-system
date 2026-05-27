@@ -43,6 +43,11 @@
           <div class="stat-card__value">{{ stats?.equipmentCount ?? '--' }}</div>
           <div class="stat-card__label">器材总数</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">✅</div>
+          <div class="stat-card__value">{{ todayCheckins }}</div>
+          <div class="stat-card__label">今日签到</div>
+        </div>
       </div>
     </section>
 
@@ -136,9 +141,9 @@
           <span class="quick-card__icon">📅</span>
           <span class="quick-card__label">排课管理</span>
         </div>
-        <div class="quick-card quick-card--green" @click="handleExport">
-          <span class="quick-card__icon">📋</span>
-          <span class="quick-card__label">导出报表</span>
+        <div class="quick-card quick-card--green" @click="goToAttendance">
+          <span class="quick-card__icon">✅</span>
+          <span class="quick-card__label">会员签到</span>
         </div>
         <div class="quick-card quick-card--blue" @click="handleSettings">
           <span class="quick-card__icon">⚙️</span>
@@ -178,6 +183,7 @@ import { getDashboardStats } from '@/mock/dashboard'
 import { activities } from '@/mock/activities'
 import { members } from '@/mock/members'
 import { equipment } from '@/mock/equipment'
+import { getTodayTotal } from '@/mock/attendances'
 
 const router = useRouter()
 const stats = ref(null)
@@ -247,6 +253,9 @@ onMounted(async () => {
   }
 })
 
+/* 今日签到人数 */
+const todayCheckins = computed(() => getTodayTotal())
+
 /* 快捷操作 — 跳转会员管理页 */
 function goToMembers() {
   router.push('/members')
@@ -257,9 +266,9 @@ function goToCourses() {
   router.push('/courses')
 }
 
-/* 快捷操作 — 导出报表（功能待开发） */
-function handleExport() {
-  alert('导出报表功能将在后续版本中实现')
+/* 快捷操作 — 跳转签到管理页 */
+function goToAttendance() {
+  router.push('/attendance')
 }
 
 /* 快捷操作 — 系统设置（功能待开发） */
@@ -339,8 +348,8 @@ function handleSettings() {
 /* ===== 统计卡片 ===== */
 .stat-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
   max-width: 1200px;
 }
 .stat-card {

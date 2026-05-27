@@ -42,19 +42,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAuth } from '@/composables/useAuth'
+import { getNavItems } from '@/utils/permissions'
 
 const authStore = useAuthStore()
 const { logout } = useAuth()
 
-const navItems = [
-  { path: '/dashboard',  icon: '📊', label: '仪表盘' },
-  { path: '/members',    icon: '👤', label: '会员管理' },
-  { path: '/coaches',    icon: '🏋️', label: '教练管理' },
-  { path: '/courses',    icon: '📚', label: '课程管理' },
-  { path: '/equipment',  icon: '🔧', label: '器材管理' },
-]
+/*
+  navItems 现在是 computed — 基于当前登录用户的角色动态计算
+  不同角色看到的菜单项不同（如教练看不到"教练管理""器材管理"）
+  切换账号后菜单自动更新
+*/
+const navItems = computed(() => getNavItems())
 
 function handleLogout() {
   logout()

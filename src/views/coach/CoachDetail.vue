@@ -134,8 +134,8 @@ import { getEnrollmentsByCourse } from '@/mock/enrollments'
 const route = useRoute()
 const router = useRouter()
 
-const coachId = Number(route.params.id)
-const coach = computed(() => coaches.find((c) => c.id === coachId) || null)
+const coachId = computed(() => Number(route.params.id))
+const coach = computed(() => coaches.find((c) => c.id === coachId.value) || null)
 
 /* 该教练负责的所有课程 */
 const coachCourses = computed(() => {
@@ -167,15 +167,6 @@ function difficultyTag(level) {
 <style scoped>
 .detail { max-width: 1000px; }
 
-.back-btn {
-  display: inline-block;
-  padding: 6px 0;
-  border: none; background: none;
-  color: var(--color-primary); font-size: 14px;
-  cursor: pointer; margin-bottom: 20px;
-}
-.back-btn:hover { opacity: 0.7; }
-
 /* ===== 顶部个人信息卡片 ===== */
 .profile-card {
   display: flex; justify-content: space-between; align-items: center;
@@ -197,7 +188,6 @@ function difficultyTag(level) {
 
 /* ===== 信息网格 ===== */
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-
 .info-card {
   background: var(--card-bg); border-radius: var(--radius-md);
   padding: 24px; box-shadow: var(--shadow-sm);
@@ -228,24 +218,4 @@ function difficultyTag(level) {
 .enroll-bar__track { flex: 1; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; min-width: 60px; }
 .enroll-bar__fill { height: 100%; background: #6366f1; border-radius: 3px; transition: width var(--transition-normal); }
 .enroll-bar__fill--full { background: #ef4444; }
-
-/* ===== 标签 ===== */
-.tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
-.tag--green { background: #ecfdf5; color: #059669; }
-.tag--gray  { background: #f3f4f6; color: #6b7280; }
-.tag--blue  { background: #eff6ff; color: #2563eb; }
-.tag--pink  { background: #fdf2f8; color: #db2777; }
-.tag--orange { background: #fff7ed; color: #ea580c; }
-.tag--red   { background: #fef2f2; color: #dc2626; }
-
-/* ===== 按钮 ===== */
-.btn { height: 38px; padding: 0 20px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; transition: all var(--transition-fast); }
-.btn--primary { background: var(--color-primary); color: #fff; }
-.btn--primary:hover { background: var(--color-primary-hover); }
-.btn--secondary { background: var(--border-color); color: var(--text-primary); }
-.btn--secondary:hover { background: #d1d5db; }
-
-.empty-hint { text-align: center; padding: 32px 0; color: var(--text-muted); font-size: 14px; }
-.empty-state { text-align: center; padding: 60px 0; color: var(--text-secondary); }
-.empty-state__icon { font-size: 48px; display: block; margin-bottom: 12px; }
 </style>
