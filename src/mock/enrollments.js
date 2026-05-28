@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { loadData, saveData } from '@/utils/storage'
+import { formatDate } from '@/utils/helpers'
 
 /*
   报名数据 — 连接会员和课程
@@ -61,8 +62,7 @@ export function isEnrolled(memberId, courseId) {
 export function enrollMember(memberId, courseId) {
   if (isEnrolled(memberId, courseId)) return false
   const newId = enrollments.length > 0 ? Math.max(...enrollments.map((e) => e.id)) + 1 : 1
-  const now = new Date()
-  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const date = formatDate(new Date())
   enrollments.push({ id: newId, memberId, courseId, enrollDate: date })
   saveData('enrollments', enrollments)
   return true

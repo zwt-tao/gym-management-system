@@ -5,9 +5,9 @@ import { useAuthStore } from '@/stores/auth'
   用于路由守卫 + 侧边栏菜单过滤
 */
 const roleRoutes = {
-  super_admin: ['dashboard', 'members', 'coaches', 'courses', 'equipment', 'attendance'],
-  coach:       ['dashboard', 'members', 'courses', 'attendance'],
-  staff:       ['dashboard', 'members', 'courses', 'equipment', 'attendance'],
+  super_admin: ['dashboard', 'members', 'coaches', 'courses', 'equipment', 'attendance', 'settings', 'reports', 'schedule'],
+  coach:       ['dashboard', 'members', 'courses', 'attendance', 'settings', 'schedule'],
+  staff:       ['dashboard', 'members', 'courses', 'equipment', 'attendance', 'settings', 'reports', 'schedule'],
 }
 
 /*
@@ -82,8 +82,11 @@ export function getNavItems() {
     { path: '/members',    icon: '👤', label: '会员管理',  key: 'members' },
     { path: '/coaches',    icon: '🏋️', label: '教练管理',  key: 'coaches' },
     { path: '/courses',    icon: '📚', label: '课程管理',  key: 'courses' },
+    { path: '/schedule',   icon: '📅', label: '排课日历',  key: 'schedule' },
     { path: '/equipment',  icon: '🔧', label: '器材管理',  key: 'equipment' },
     { path: '/attendance', icon: '✅', label: '签到管理',  key: 'attendance' },
+    { path: '/reports',    icon: '📋', label: '导出报表',  key: 'reports' },
+    { path: '/settings',   icon: '⚙️', label: '系统设置',  key: 'settings' },
   ]
 
   return allItems.filter((item) => allowed.includes(item.key))

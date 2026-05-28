@@ -1,11 +1,14 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { mockLogin, mockRegister } from '@/mock/users'
+import { loginAPI, registerAPI } from '@/api/auth'
 
 /*
-  把登录/注册/退出流程封装成可复用的函数
+  认证业务逻辑封装 — 登录/注册/退出
   组件里只需：const { login, register, logout } = useAuth()
+
+  注意：此模块已从 mock 切换到真实后端 API。
+  登录流程：loginAPI() → axios POST /api/login → Express 服务器 → JSON 文件存储
 */
 
 export function useAuth() {
@@ -16,19 +19,27 @@ export function useAuth() {
   const error = ref('')
   const success = ref('')
 
+  /* 提取 API 错误消息 */
+  function getErrorMessage(err) {
+    return err?.response?.data?.error || err.message || '操作失败'
+  }
+
   /*
-    登录流程
+    登录流程：
+    1. 调后端 API 验证账号密码
+    2. 成功 → 存 store（token + userInfo → localStorage 持久化）
+    3. 失败 → 显示错误（401 时后端返回 { error: '账号或密码错误' }）
   */
   async function login(username, password) {
     error.value = ''
     loading.value = true
 
     try {
-      const result = await mockLogin(username, password)
+      const result = await loginAPI(username, password)
       authStore.login(result)
       router.push('/dashboard')
     } catch (err) {
-      error.value = err.message
+      error.value = getErrorMessage(err)
     } finally {
       loading.value = false
     }
@@ -36,9 +47,9 @@ export function useAuth() {
 
   /*
     注册流程：
-    1. 调用 mock 接口创建用户
-    2. 成功后显示提示，切换到登录模式
-    3. 失败后显示错误信息
+    1. 调后端 API 创建用户（默认 role=staff）
+    2. 成功 → 显示提示，切回登录模式
+    3. 失败 → 显示错误
   */
   async function register(formData) {
     error.value = ''
@@ -46,10 +57,10 @@ export function useAuth() {
     loading.value = true
 
     try {
-      await mockRegister(formData)
+      await registerAPI(formData)
       success.value = '注册成功！请使用新账号登录'
     } catch (err) {
-      error.value = err.message
+      error.value = getErrorMessage(err)
     } finally {
       loading.value = false
     }

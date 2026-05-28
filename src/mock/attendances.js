@@ -22,17 +22,7 @@ const defaults = [
 
 export const attendances = reactive(loadData('attendances', defaults))
 
-/* 获取今天的日期字符串 */
-function todayStr() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
-/* 获取当前时间字符串 */
-function nowStr() {
-  const now = new Date()
-  return `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-}
+import { todayStr, nowStr } from '@/utils/helpers'
 
 /* 生成自增 ID */
 function _nextId() {

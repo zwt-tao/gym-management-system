@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { loadData, saveData } from '@/utils/storage'
+import { formatDateTime } from '@/utils/helpers'
 
 /*
   全局活动日志 — 所有 CRUD 操作都会往这里追加记录
@@ -26,8 +27,7 @@ let nextId = activities.length > 0
 
 /* 追加一条动态，所有引用 activities 的组件自动更新 */
 export function addActivity(type, content, icon = '📋') {
-  const now = new Date()
-  const time = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  const time = formatDateTime(new Date())
   activities.unshift({ id: nextId++, type, content, time, icon })
   // 保留最近 50 条，避免无限增长
   if (activities.length > 50) activities.pop()

@@ -46,8 +46,8 @@
             <td>{{ item.lastMaintenance }}</td>
             <td>{{ item.location }}</td>
             <td>
-              <span :class="['tag', statusTag(item.status)]">
-                {{ statusLabel(item.status) }}
+              <span :class="['tag', equipmentStatusTag(item.status)]">
+                {{ equipmentStatusLabel(item.status) }}
               </span>
             </td>
             <td>
@@ -126,7 +126,6 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { equipment } from '@/mock/equipment'
 import { addActivity } from '@/mock/activities'
@@ -154,17 +153,7 @@ function goToDetail(id) {
   router.push(`/equipment/${id}`)
 }
 
-function statusTag(status) {
-  if (status === 'normal') return 'tag--green'
-  if (status === 'maintenance') return 'tag--orange'
-  return 'tag--red'
-}
-
-function statusLabel(status) {
-  if (status === 'normal') return '正常'
-  if (status === 'maintenance') return '维护中'
-  return '已报废'
-}
+import { equipmentStatusTag, equipmentStatusLabel } from '@/utils/helpers'
 
 function handleSubmit() {
   if (isEditing.value) {

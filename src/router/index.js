@@ -89,6 +89,24 @@ const routes = [
         component: () => import('@/views/attendance/AttendanceView.vue'),
         meta: { title: '签到管理', icon: '✅' },
       },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('@/views/settings/SettingsView.vue'),
+        meta: { title: '系统设置', icon: '⚙️' },
+      },
+      {
+        path: 'reports',
+        name: 'Reports',
+        component: () => import('@/views/reports/ReportsView.vue'),
+        meta: { title: '导出报表', icon: '📋' },
+      },
+      {
+        path: 'schedule',
+        name: 'Schedule',
+        component: () => import('@/views/schedule/CoachScheduleView.vue'),
+        meta: { title: '排课日历', icon: '📅' },
+      },
     ],
   },
   {

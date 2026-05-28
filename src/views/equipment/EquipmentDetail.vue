@@ -12,8 +12,8 @@
         <div class="profile-basic">
           <h2 class="profile-name">{{ equip.name }}</h2>
           <span class="category-tag">{{ equip.category }}</span>
-          <span :class="['tag', statusTagClass(equip.status)]">
-            {{ statusLabel(equip.status) }}
+          <span :class="['tag', equipmentStatusTag(equip.status)]">
+            {{ equipmentStatusLabel(equip.status) }}
           </span>
         </div>
       </div>
@@ -67,8 +67,8 @@
         </div>
         <div class="info-row">
           <span class="info-row__label">维护状态</span>
-          <span :class="['tag', statusTagClass(equip.status)]">
-            {{ statusLabel(equip.status) }}
+          <span :class="['tag', equipmentStatusTag(equip.status)]">
+            {{ equipmentStatusLabel(equip.status) }}
           </span>
         </div>
         <!-- 超期维护警告 -->
@@ -152,17 +152,7 @@ const maintenanceDaysClass = computed(() => {
   return 'text-success'
 })
 
-function statusTagClass(status) {
-  if (status === 'normal') return 'tag--green'
-  if (status === 'maintenance') return 'tag--orange'
-  return 'tag--red'
-}
-
-function statusLabel(status) {
-  if (status === 'normal') return '正常'
-  if (status === 'maintenance') return '维护中'
-  return '已报废'
-}
+import { equipmentStatusTag, equipmentStatusLabel } from '@/utils/helpers'
 </script>
 
 <style scoped>

@@ -22,5 +22,3 @@ export function getDashboardStats() {
     }, 300)
   })
 }
-
-/* 获取最近动态 — 已迁移至 @/mock/activities，此处保留空占位以防后续扩展 */

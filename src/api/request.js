@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 */
 const request = axios.create({
   // 有了真实后端时，把这里改成后端地址即可
-  baseURL: '',
+  baseURL: 'http://localhost:3000',
   // 超时时间：10 秒没响应就报错
   timeout: 10000,
 })
@@ -46,12 +46,11 @@ request.interceptors.response.use(
   },
   (error) => {
     if (error.response) {
-      const { status } = error.response
-      if (status === 401) {
-        // token 过期，清除登录状态
+      const { status, config } = error.response
+      // 401 且不是登录请求 → token 过期，清除状态并跳转
+      if (status === 401 && !config.url.includes('/api/login')) {
         const authStore = useAuthStore()
         authStore.logout()
-        // 跳转登录页（不直接 import router 避免循环依赖）
         window.location.href = '/login'
       }
     }

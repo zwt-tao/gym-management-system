@@ -22,11 +22,19 @@
 
     <!-- ===== 2. 统计卡片 ===== -->
     <section class="dashboard__section">
-      <div class="stat-cards">
+      <div class="stat-cards" v-if="loading">
+        <div class="stat-card" v-for="i in 5" :key="i">
+          <div class="stat-card__icon skeleton-icon"></div>
+          <div class="stat-card__value skeleton-text skeleton-text--lg"></div>
+          <div class="stat-card__label skeleton-text"></div>
+        </div>
+      </div>
+      <div class="stat-cards" v-else>
         <div class="stat-card">
           <div class="stat-card__icon">👤</div>
           <div class="stat-card__value">{{ stats?.memberCount ?? '--' }}</div>
           <div class="stat-card__label">会员总数</div>
+          <span v-if="loadError" class="stat-card__error" title="数据加载失败">⚠️</span>
         </div>
         <div class="stat-card">
           <div class="stat-card__icon">🏋️</div>
@@ -188,6 +196,7 @@ import { getTodayTotal } from '@/mock/attendances'
 const router = useRouter()
 const stats = ref(null)
 const loading = ref(true)
+const loadError = ref(false)
 
 /*
   即将到期会员 — 7 天内会员卡到期的会员
@@ -248,6 +257,9 @@ function daysSinceMaintenance(date) {
 onMounted(async () => {
   try {
     stats.value = await getDashboardStats()
+  } catch (e) {
+    console.error('获取仪表盘统计数据失败:', e)
+    loadError.value = true
   } finally {
     loading.value = false
   }
@@ -271,16 +283,13 @@ function goToAttendance() {
   router.push('/attendance')
 }
 
-/* 快捷操作 — 系统设置（功能待开发） */
+/* 快捷操作 — 跳转系统设置页 */
 function handleSettings() {
-  alert('系统设置功能将在后续版本中实现')
+  router.push('/settings')
 }
 </script>
 
 <style scoped>
-.dashboard {
-  /* 取消最大宽度限制，让横幅撑满 */
-}
 
 /* ===== 顶部横幅 ===== */
 .hero-banner {
@@ -621,4 +630,35 @@ function handleSettings() {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
+
+/* 骨架屏 */
+.skeleton-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e5e7eb, #f3f4f6, #e5e7eb);
+  animation: shimmer 1.5s infinite;
+  margin: 0 auto 12px;
+}
+.skeleton-text {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e5e7eb, #f3f4f6, #e5e7eb);
+  animation: shimmer 1.5s infinite;
+  margin-bottom: 4px;
+  width: 60%;
+}
+.skeleton-text--lg {
+  height: 28px; width: 50%;
+  margin-bottom: 8px;
+}
+
+/* 加载错误提示 */
+.stat-card__error {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 14px;
+  cursor: help;
+}
+.stat-card { position: relative; }
 </style>

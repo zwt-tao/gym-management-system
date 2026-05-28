@@ -187,7 +187,6 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { courses } from '@/mock/courses'
 import { coaches } from '@/mock/coaches'
@@ -229,11 +228,7 @@ function goToDetail(id) {
   router.push(`/courses/${id}`)
 }
 
-function difficultyTag(level) {
-  if (level === '初级') return 'tag--green'
-  if (level === '高级') return 'tag--red'
-  return 'tag--orange'
-}
+import { difficultyTag } from '@/utils/helpers'
 
 function enrollPercent(course) {
   return Math.round((getEnrollmentCount(course.id) / course.maxStudents) * 100)

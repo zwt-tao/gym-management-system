@@ -160,11 +160,7 @@ const enrolledCourses = computed(() => {
     })
 })
 
-function difficultyTag(level) {
-  if (level === '初级') return 'tag--green'
-  if (level === '高级') return 'tag--red'
-  return 'tag--orange'
-}
+import { difficultyTag } from '@/utils/helpers'
 
 /* 续费：延长会员卡 1 年 */
 function handleRenew() {

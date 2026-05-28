@@ -157,11 +157,7 @@ const totalStudents = computed(() => {
   return memberIds.size
 })
 
-function difficultyTag(level) {
-  if (level === '初级') return 'tag--green'
-  if (level === '高级') return 'tag--red'
-  return 'tag--orange'
-}
+import { difficultyTag } from '@/utils/helpers'
 </script>
 
 <style scoped>

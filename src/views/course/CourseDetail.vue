@@ -197,11 +197,7 @@ const enrolledMembers = computed(() => {
     .sort((a, b) => new Date(b.enrollDate) - new Date(a.enrollDate))
 })
 
-function difficultyTag(level) {
-  if (level === '初级') return 'tag--green'
-  if (level === '高级') return 'tag--red'
-  return 'tag--orange'
-}
+import { difficultyTag } from '@/utils/helpers'
 
 function goToCoach() {
   if (coach.value) {

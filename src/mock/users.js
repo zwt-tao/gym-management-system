@@ -1,14 +1,15 @@
+import { loadData, saveData } from '@/utils/storage'
+
 /*
   模拟用户数据 — 替代后端数据库
+  数据通过 localStorage 持久化，刷新不丢失
   有了真实后端后，直接删除此文件即可
 */
 
-// 模拟用户表
-const users = [
+const defaultUsers = [
   {
     id: 1,
     username: 'admin',
-    // 真实项目密码绝不会明文存储，这里是模拟演示
     password: '123456',
     nickname: '管理员',
     role: 'super_admin',
@@ -31,6 +32,9 @@ const users = [
     avatar: '李',
   },
 ]
+
+/* 优先从 localStorage 读取，首次访问使用默认数据 */
+const users = loadData('users', defaultUsers)
 
 /*
   模拟登录校验
@@ -61,28 +65,54 @@ export function mockLogin(username, password) {
 
 /*
   模拟注册
-  检查用户名是否已存在，通过后创建新用户
-  注意：刷新页面后注册的用户会丢失（数据仅在内存中）
 */
 export function mockRegister({ username, password, nickname }) {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      // 检查用户名是否已被占用
       if (users.find((u) => u.username === username)) {
         reject(new Error('该账号已被注册'))
         return
       }
-      // 创建新用户
+      const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1
       const newUser = {
-        id: users.length + 1,
+        id: newId,
         username,
         password,
         nickname,
-        role: 'staff',              // 新注册用户默认角色
-        avatar: nickname.charAt(0), // 取昵称首字做头像
+        role: 'staff',
+        avatar: nickname.charAt(0),
       }
       users.push(newUser)
+      saveData('users', users)
       resolve({ message: '注册成功' })
     }, 300 + Math.random() * 300)
+  })
+}
+
+/*
+  修改密码
+  验证旧密码 → 更新为新密码 → 持久化
+  返回 Promise，和 mockLogin 保持一致的接口风格
+*/
+export function changePassword(userId, oldPassword, newPassword) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const user = users.find((u) => u.id === userId)
+      if (!user) {
+        reject(new Error('用户不存在'))
+        return
+      }
+      if (user.password !== oldPassword) {
+        reject(new Error('旧密码不正确'))
+        return
+      }
+      if (newPassword.length < 6) {
+        reject(new Error('新密码长度不能少于 6 位'))
+        return
+      }
+      user.password = newPassword
+      saveData('users', users)
+      resolve({ message: '密码修改成功' })
+    }, 200 + Math.random() * 200)
   })
 }
