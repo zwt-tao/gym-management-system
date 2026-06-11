@@ -150,13 +150,41 @@ router.beforeEach((to, from, next) => {
   }
 
   // 情况 3：已登录，但角色无权限访问目标页面 → 跳转仪表盘
+  // 关键防护：如果目标已经是 /dashboard，则直接放行，避免死循环重定向
   if (to.meta.requiresAuth && token && !canAccessRoute(to.path)) {
+    if (to.path === '/dashboard') {
+      // /dashboard 对所有角色开放，如果走到这里说明 canAccessRoute 异常，
+      // 直接放行以避免无限重定向导致页面空白
+      console.warn('[路由守卫] canAccessRoute 对 /dashboard 返回了 false，已强制放行')
+      next()
+      return
+    }
     next('/dashboard')
     return
   }
 
   // 情况 4：正常放行
   next()
+})
+
+/*
+  全局错误处理 — 导航过程中出现异常时的恢复机制
+  捕获包括：组件懒加载失败、redirect 死循环、guard 抛出异常 等
+  出现错误后自动跳转到仪表盘，避免页面白屏
+*/
+router.onError((error) => {
+  console.error('[路由错误恢复] 导航过程中出现异常，正在跳转到仪表盘:', error.message || error)
+
+  // 如果当前已在仪表盘，不做无意义的重定向
+  if (router.currentRoute.value.path === '/dashboard') return
+
+  // 延迟一帧再跳转，避免在错误处理中间触发新的错误
+  setTimeout(() => {
+    router.push('/dashboard').catch(() => {
+      // 连 /dashboard 都跳不过去，最后兜底：强制刷新
+      window.location.href = '/dashboard'
+    })
+  }, 0)
 })
 
 export default router

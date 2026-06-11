@@ -187,6 +187,7 @@
 </template>
 
 <script setup>
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { courses } from '@/mock/courses'
 import { coaches } from '@/mock/coaches'

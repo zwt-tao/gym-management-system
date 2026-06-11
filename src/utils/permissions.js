@@ -45,10 +45,25 @@ const roleLabels = {
   staff:       '前台员工',
 }
 
-/* 获取当前角色（安全访问 store） */
+/* 获取当前角色（双重保障：优先 store，回退到 localStorage） */
 function getRole() {
-  const store = useAuthStore()
-  return store.userRole || ''
+  try {
+    const store = useAuthStore()
+    if (store.userRole) return store.userRole
+  } catch {
+    // store 不可用时（极少见的初始化竞态），直接从 localStorage 读取
+  }
+  // 回退方案：直接从 localStorage 解析角色
+  try {
+    const raw = localStorage.getItem('userInfo')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return parsed?.role || ''
+    }
+  } catch {
+    // localStorage 数据损坏，忽略
+  }
+  return ''
 }
 
 /* 检查当前角色能否访问某个路径 */

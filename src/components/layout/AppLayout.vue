@@ -16,7 +16,8 @@
         backdrop-filter 需要内容「穿过」 sticky header 才能看到模糊效果
       -->
       <main class="app-layout__content">
-        <router-view />
+        <!-- :key 确保快速切换页面时组件完全销毁重建，避免渲染竞态 -->
+        <router-view :key="$route.fullPath" />
       </main>
     </div>
   </div>
