@@ -5,11 +5,14 @@
   -->
   <div class="app-layout">
     <!-- 左侧：固定侧边栏 -->
-    <Sidebar />
+    <Sidebar
+      :mobile-open="sidebarOpen"
+      @close="sidebarOpen = false"
+    />
 
     <!-- 右侧：顶栏 + 可滚动内容区 -->
     <div class="app-layout__main">
-      <HeaderBar />
+      <HeaderBar @toggle-sidebar="sidebarOpen = !sidebarOpen" />
 
       <!--
         内容区设为可滚动
@@ -24,8 +27,11 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import Sidebar from './Sidebar.vue'
 import HeaderBar from './HeaderBar.vue'
+
+const sidebarOpen = ref(false)
 </script>
 
 <style scoped>
@@ -50,5 +56,15 @@ import HeaderBar from './HeaderBar.vue'
 .app-layout__content {
   flex: 1;
   padding: 28px;
+}
+
+/* ===== 响应式：移动端 ===== */
+@media (max-width: 768px) {
+  .app-layout__main {
+    margin-left: 0;
+  }
+  .app-layout__content {
+    padding: 16px;
+  }
 }
 </style>

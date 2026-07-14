@@ -4,7 +4,7 @@
     <section class="hero-banner">
       <img
         class="hero-banner__img"
-        src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&q=80"
+        src="/images/hero-bg.jpg"
         alt="健身房背景"
         loading="eager"
       />
@@ -112,7 +112,7 @@
       <div class="image-gallery">
         <div class="image-card">
           <img
-            src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=600&q=80"
+            src="/images/strength-area.jpg"
             alt="力量训练区"
             loading="lazy"
           />
@@ -120,7 +120,7 @@
         </div>
         <div class="image-card">
           <img
-            src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&q=80"
+            src="/images/free-weights-area.jpg"
             alt="自由器械区"
             loading="lazy"
           />
@@ -128,7 +128,7 @@
         </div>
         <div class="image-card">
           <img
-            src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80"
+            src="/images/cardio-area.jpg"
             alt="有氧运动区"
             loading="lazy"
           />
@@ -163,8 +163,8 @@
     <!-- ===== 7. 最近动态 ===== -->
     <section class="dashboard__section">
       <h3 class="section-title">最近动态</h3>
-      <div class="activity-list" v-if="activities.length > 0">
-        <div class="activity-item" v-for="item in activities" :key="item.id">
+      <div class="activity-list" v-if="activitiesList.length > 0">
+        <div class="activity-item" v-for="item in activitiesList" :key="item.id">
           <div class="activity-item__dot"></div>
           <div class="activity-item__content">
             <p class="activity-item__text">{{ item.content }}</p>
@@ -187,21 +187,23 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { getDashboardStats } from '@/mock/dashboard'
-import { activities } from '@/mock/activities'
-import { members } from '@/mock/members'
-import { equipment } from '@/mock/equipment'
-import { getTodayTotal } from '@/mock/attendances'
+import { getDashboardStats } from '@/api/dashboard'
+import { getActivities } from '@/api/activities'
+import { getMembers } from '@/api/members'
+import { getEquipment } from '@/api/equipment'
+import { getAttendances } from '@/api/attendances'
 
 const router = useRouter()
 const stats = ref(null)
 const loading = ref(true)
 const loadError = ref(false)
+const membersList = ref([])
+const equipmentList = ref([])
+const activitiesList = ref([])
+const attendancesList = ref([])
 
 /*
   即将到期会员 — 7 天内会员卡到期的会员
-  核心业务价值：及时跟进续费，减少会员流失
-  为什么 7 天？太长了没紧迫感，太短了来不及联系
 */
 const expiringMembers = computed(() => {
   const today = new Date()
@@ -209,7 +211,7 @@ const expiringMembers = computed(() => {
   const sevenDaysLater = new Date(today)
   sevenDaysLater.setDate(sevenDaysLater.getDate() + 7)
 
-  return members
+  return membersList.value
     .filter((m) => {
       if (m.status !== 'active') return false
       const end = new Date(m.endDate)
@@ -229,7 +231,6 @@ function daysRemaining(endDate) {
 
 /*
   超期未维护器材 — 超过 90 天未维护且状态正常的器材
-  90 天是一个季度，超过这个时间设备可能存在隐患
 */
 const overdueEquipment = computed(() => {
   const today = new Date()
@@ -237,7 +238,7 @@ const overdueEquipment = computed(() => {
   const threshold = new Date(today)
   threshold.setDate(threshold.getDate() - 90)
 
-  return equipment
+  return equipmentList.value
     .filter((e) => {
       if (e.status !== 'normal') return false
       const lastMaintenance = new Date(e.lastMaintenance)
@@ -254,39 +255,40 @@ function daysSinceMaintenance(date) {
   return Math.ceil((today - last) / (1000 * 60 * 60 * 24))
 }
 
+/* 今日签到人数 */
+const todayStr = new Date().toISOString().slice(0, 10)
+const todayCheckins = computed(() =>
+  attendancesList.value.filter((a) => a.date === todayStr).length
+)
+
 onMounted(async () => {
   try {
-    stats.value = await getDashboardStats()
+    const [statsData, membersData, equipmentData, activitiesData, attendancesData] =
+      await Promise.all([
+        getDashboardStats(),
+        getMembers(),
+        getEquipment(),
+        getActivities(),
+        getAttendances(),
+      ])
+    stats.value = statsData
+    membersList.value = membersData
+    equipmentList.value = equipmentData
+    activitiesList.value = activitiesData
+    attendancesList.value = attendancesData
   } catch (e) {
-    console.error('获取仪表盘统计数据失败:', e)
+    console.error('获取仪表盘数据失败:', e)
     loadError.value = true
   } finally {
     loading.value = false
   }
 })
 
-/* 今日签到人数 */
-const todayCheckins = computed(() => getTodayTotal())
-
-/* 快捷操作 — 跳转会员管理页 */
-function goToMembers() {
-  router.push('/members')
-}
-
-/* 快捷操作 — 跳转课程管理页 */
-function goToCourses() {
-  router.push('/courses')
-}
-
-/* 快捷操作 — 跳转签到管理页 */
-function goToAttendance() {
-  router.push('/attendance')
-}
-
-/* 快捷操作 — 跳转系统设置页 */
-function handleSettings() {
-  router.push('/settings')
-}
+/* 快捷操作 */
+function goToMembers() { router.push('/members') }
+function goToCourses() { router.push('/courses') }
+function goToAttendance() { router.push('/attendance') }
+function handleSettings() { router.push('/settings') }
 </script>
 
 <style scoped>
@@ -359,7 +361,7 @@ function handleSettings() {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 16px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .stat-card {
   background: var(--card-bg);
@@ -382,7 +384,7 @@ function handleSettings() {
   border: 1px solid #fde68a;
   border-radius: var(--radius-md);
   padding: 20px 24px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .expire-alert__header {
   display: flex;
@@ -453,7 +455,7 @@ function handleSettings() {
   border: 1px solid #bfdbfe;
   border-radius: var(--radius-md);
   padding: 20px 24px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .maintain-alert__header {
   display: flex;
@@ -514,7 +516,7 @@ function handleSettings() {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .image-card {
   position: relative;
@@ -557,13 +559,13 @@ function handleSettings() {
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 16px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .quick-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .quick-card {
   display: flex;
@@ -593,7 +595,7 @@ function handleSettings() {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .activity-item {
   display: flex;

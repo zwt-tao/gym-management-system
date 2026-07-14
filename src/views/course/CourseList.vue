@@ -16,66 +16,72 @@
       </div>
     </div>
 
-    <div class="table-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>课程名称</th>
-            <th>教练</th>
-            <th>上课时间</th>
-            <th>难度</th>
-            <th>价格(元)</th>
-            <th>报名/限额</th>
-            <th>状态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="paginatedList.length === 0">
-            <td colspan="9" class="data-table__empty">暂无数据</td>
-          </tr>
-          <tr v-for="course in paginatedList" :key="course.id">
-            <td>{{ course.id }}</td>
-            <td class="course-name-cell course-name-cell--link" @click="goToDetail(course.id)">{{ course.name }}</td>
-            <td>{{ getCoachName(course.coachId) }}</td>
-            <td>{{ course.schedule }}</td>
-            <td>
-              <span :class="['tag', difficultyTag(course.difficulty)]">
-                {{ course.difficulty }}
-              </span>
-            </td>
-            <td>¥{{ course.price }}</td>
-            <td>
-              <div class="enroll-bar">
-                <div class="enroll-bar__bg">
-                  <div class="enroll-bar__fill" :style="{ width: enrollPercent(course) + '%' }"></div>
-                </div>
-                <span class="enroll-bar__text">{{ getEnrollmentCount(course.id) }}/{{ course.maxStudents }}</span>
-              </div>
-            </td>
-            <td>
-              <span :class="['tag', course.status === 'active' ? 'tag--green' : 'tag--gray']">
-                {{ course.status === 'active' ? '开课中' : '已停课' }}
-              </span>
-            </td>
-            <td>
-              <div class="action-btns">
-                <button v-if="canEnroll('courses')" class="action-btn action-btn--enroll" @click="openEnrollDialog(course)">学员</button>
-                <button v-if="canUpdate('courses')" class="action-btn action-btn--edit" @click="openEditDialog(course)">编辑</button>
-                <button v-if="canDelete('courses')" class="action-btn action-btn--delete" @click="handleDelete(course)">删除</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- 加载 / 错误状态 -->
+    <div v-if="loading" class="empty-hint">加载中...</div>
+    <div v-else-if="error" class="empty-hint" style="color:#ef4444">{{ error }}</div>
 
-    <div class="pagination" v-if="totalPages > 1">
-      <button :disabled="currentPage === 1" @click="currentPage--">上一页</button>
-      <span class="pagination__info">{{ currentPage }} / {{ totalPages }}</span>
-      <button :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
-    </div>
+    <template v-else>
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>课程名称</th>
+              <th>教练</th>
+              <th>上课时间</th>
+              <th>难度</th>
+              <th>价格(元)</th>
+              <th>报名/限额</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="paginatedList.length === 0">
+              <td colspan="9" class="data-table__empty">暂无数据</td>
+            </tr>
+            <tr v-for="course in paginatedList" :key="course.id">
+              <td>{{ course.id }}</td>
+              <td class="course-name-cell course-name-cell--link" @click="goToDetail(course.id)">{{ course.name }}</td>
+              <td>{{ getCoachName(course.coachId) }}</td>
+              <td>{{ course.schedule }}</td>
+              <td>
+                <span :class="['tag', difficultyTag(course.difficulty)]">
+                  {{ course.difficulty }}
+                </span>
+              </td>
+              <td>¥{{ course.price }}</td>
+              <td>
+                <div class="enroll-bar">
+                  <div class="enroll-bar__bg">
+                    <div class="enroll-bar__fill" :style="{ width: enrollPercent(course) + '%' }"></div>
+                  </div>
+                  <span class="enroll-bar__text">{{ getEnrollCount(course.id) }}/{{ course.maxStudents }}</span>
+                </div>
+              </td>
+              <td>
+                <span :class="['tag', course.status === 'active' ? 'tag--green' : 'tag--gray']">
+                  {{ course.status === 'active' ? '开课中' : '已停课' }}
+                </span>
+              </td>
+              <td>
+                <div class="action-btns">
+                  <button v-if="canEnroll('courses')" class="action-btn action-btn--enroll" @click="openEnrollDialog(course)">学员</button>
+                  <button v-if="canUpdate('courses')" class="action-btn action-btn--edit" @click="openEditDialog(course)">编辑</button>
+                  <button v-if="canDelete('courses')" class="action-btn action-btn--delete" @click="handleDelete(course)">删除</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" v-if="totalPages > 1">
+        <button :disabled="currentPage === 1" @click="currentPage--">上一页</button>
+        <span class="pagination__info">{{ currentPage }} / {{ totalPages }}</span>
+        <button :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+      </div>
+    </template>
 
     <div class="modal-overlay" v-if="dialogVisible" @click.self="closeDialog">
       <div class="modal">
@@ -89,7 +95,7 @@
             <label>教练</label>
             <select v-model="form.coachId" required>
               <option :value="null" disabled>请选择教练</option>
-              <option v-for="c in coaches" :key="c.id" :value="c.id">{{ c.name }}</option>
+              <option v-for="c in coachList" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
           <div class="form-group">
@@ -127,7 +133,7 @@
           </div>
           <div class="modal__btns">
             <button type="button" class="btn btn--secondary" @click="closeDialog">取消</button>
-            <button type="submit" class="btn btn--primary">{{ isEditing ? '保存修改' : '确认新增' }}</button>
+            <button type="submit" class="btn btn--primary" :disabled="loading">{{ isEditing ? '保存修改' : '确认新增' }}</button>
           </div>
         </form>
       </div>
@@ -138,15 +144,16 @@
       <div class="modal modal--enroll">
         <h3 class="modal__title">{{ enrollTarget?.name }} — 学员管理</h3>
         <p class="modal__subtitle">
-          已报名 {{ getEnrollmentCount(enrollTarget?.id) }} / {{ enrollTarget?.maxStudents }} 人
-          <span v-if="getEnrollmentCount(enrollTarget?.id) >= enrollTarget?.maxStudents" class="enroll-full-tag">已满员</span>
+          已报名 {{ getEnrollCount(enrollTarget?.id) }} / {{ enrollTarget?.maxStudents }} 人
+          <span v-if="getEnrollCount(enrollTarget?.id) >= enrollTarget?.maxStudents" class="enroll-full-tag">已满员</span>
         </p>
 
         <!-- 已报名学员列表 -->
         <div class="enroll-section">
           <h4 class="enroll-section__title">已报名学员</h4>
-          <div v-if="enrolledMembers.length === 0" class="enroll-empty">暂无学员报名</div>
-          <div class="enroll-member-list">
+          <div v-if="enrollLoading" class="enroll-empty">加载中...</div>
+          <div v-else-if="enrolledMembers.length === 0" class="enroll-empty">暂无学员报名</div>
+          <div v-else class="enroll-member-list">
             <div class="enroll-member" v-for="m in enrolledMembers" :key="m.id">
               <div class="enroll-member__avatar">{{ m.avatar }}</div>
               <div class="enroll-member__info">
@@ -170,7 +177,7 @@
             </select>
             <button
               class="btn btn--primary btn--sm"
-              :disabled="!selectedMemberId || getEnrollmentCount(enrollTarget?.id) >= enrollTarget?.maxStudents"
+              :disabled="!selectedMemberId || getEnrollCount(enrollTarget?.id) >= enrollTarget?.maxStudents"
               @click="handleEnroll"
             >
               添加报名
@@ -187,41 +194,50 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { courses } from '@/mock/courses'
-import { coaches } from '@/mock/coaches'
-import { members } from '@/mock/members'
-import { addActivity } from '@/mock/activities'
-import {
-  getEnrollmentCount,
-  getEnrollmentsByCourse,
-  isEnrolled,
-  enrollMember,
-  unenrollMember,
-} from '@/mock/enrollments'
+import { getCourses, createCourse, updateCourse, deleteCourse } from '@/api/courses'
+import { getCoaches } from '@/api/coaches'
+import { getMembers } from '@/api/members'
+import { getEnrollments, createEnrollment, deleteEnrollment } from '@/api/enrollments'
+import { addActivity } from '@/api/activities'
 import { useCrud } from '@/composables/useCrud'
 import { canCreate, canUpdate, canDelete, canEnroll } from '@/utils/permissions'
+import { difficultyTag } from '@/utils/helpers'
+import { toast } from '@/composables/useToast'
 
 const router = useRouter()
 
 const {
   searchQuery, currentPage, totalPages, paginatedList,
   dialogVisible, isEditing, editingId, form,
+  loading, error,
   handleSearch, openAddDialog, openEditDialog, closeDialog,
   addItem, updateItem, deleteItem,
-} = useCrud(courses, {
+} = useCrud({
+  getAll: () => getCourses(),
+  create: (data) => createCourse(data),
+  update: (id, data) => updateCourse(id, data),
+  delete: (id) => deleteCourse(id),
+}, {
   filter(item, q) {
     return item.name.toLowerCase().includes(q)
   },
   getDefaultForm() {
     return { name: '', coachId: null, schedule: '', maxStudents: 30, difficulty: '初级', price: 0, description: '', status: 'active' }
   },
-  storageKey: 'courses',
+})
+
+/* 教练列表（表单下拉用） */
+const coachList = ref([])
+onMounted(async () => {
+  try { coachList.value = await getCoaches() } catch (err) {
+    toast.error('加载教练列表失败：' + (err?.response?.data?.error || err.message))
+  }
 })
 
 function getCoachName(coachId) {
-  const coach = coaches.find((c) => c.id === coachId)
+  const coach = coachList.value.find((c) => c.id === coachId)
   return coach ? coach.name : '未知'
 }
 
@@ -229,25 +245,36 @@ function goToDetail(id) {
   router.push(`/courses/${id}`)
 }
 
-import { difficultyTag } from '@/utils/helpers'
+/* 报名数据（用于计算报名人数） */
+const allEnrollments = ref([])
+async function loadEnrollments() {
+  try { allEnrollments.value = await getEnrollments() } catch { allEnrollments.value = [] }
+}
+onMounted(loadEnrollments)
+
+function getEnrollCount(courseId) {
+  return allEnrollments.value.filter((e) => e.courseId === courseId).length
+}
 
 function enrollPercent(course) {
-  return Math.round((getEnrollmentCount(course.id) / course.maxStudents) * 100)
+  if (!course.maxStudents) return 0
+  return Math.round((getEnrollCount(course.id) / course.maxStudents) * 100)
 }
 
-function handleSubmit() {
+async function handleSubmit() {
+  let result
   if (isEditing.value) {
-    updateItem(editingId.value, form.value)
-    addActivity('course', `课程「${form.value.name}」信息已更新`, '📚')
+    result = await updateItem(editingId.value, form.value)
+    if (result) addActivity('course', `课程「${form.value.name}」信息已更新`, '📚')
   } else {
-    addItem(form.value)
-    addActivity('course', `新课程「${form.value.name}」已开设`, '📚')
+    result = await addItem(form.value)
+    if (result) addActivity('course', `新课程「${form.value.name}」已开设`, '📚')
   }
-  closeDialog()
+  if (result) closeDialog()
 }
 
-function handleDelete(course) {
-  const removed = deleteItem(course)
+async function handleDelete(course) {
+  const removed = await deleteItem(course)
   if (removed) {
     addActivity('course', `课程「${removed.name}」已取消`, '📚')
   }
@@ -257,28 +284,45 @@ function handleDelete(course) {
 const enrollDialogVisible = ref(false)
 const enrollTarget = ref(null)
 const selectedMemberId = ref(null)
+const memberList = ref([])
+const enrollLoading = ref(false)
 
 // 当前课程已报名的会员列表
 const enrolledMembers = computed(() => {
   if (!enrollTarget.value) return []
-  const enrollmentRecords = getEnrollmentsByCourse(enrollTarget.value.id)
-  return enrollmentRecords
-    .map((e) => members.find((m) => m.id === e.memberId))
+  const courseEnrollments = allEnrollments.value.filter((e) => e.courseId === enrollTarget.value.id)
+  return courseEnrollments
+    .map((e) => memberList.value.find((m) => m.id === e.memberId))
     .filter(Boolean)
 })
 
 // 可以报名但尚未报名的活跃会员
 const availableMembers = computed(() => {
   if (!enrollTarget.value) return []
-  return members.filter(
-    (m) => m.status === 'active' && !isEnrolled(m.id, enrollTarget.value.id)
+  const enrolledIds = allEnrollments.value
+    .filter((e) => e.courseId === enrollTarget.value.id)
+    .map((e) => e.memberId)
+  return memberList.value.filter(
+    (m) => m.status === 'active' && !enrolledIds.includes(m.id)
   )
 })
 
-function openEnrollDialog(course) {
+async function openEnrollDialog(course) {
   enrollTarget.value = course
   selectedMemberId.value = null
   enrollDialogVisible.value = true
+  enrollLoading.value = true
+  try {
+    const [membersData, enrollmentsData] = await Promise.all([
+      getMembers(),
+      getEnrollments(),
+    ])
+    memberList.value = membersData
+    allEnrollments.value = enrollmentsData
+  } catch (err) {
+    toast.error('加载报名数据失败：' + (err?.response?.data?.error || err.message))
+  }
+  enrollLoading.value = false
 }
 
 function closeEnrollDialog() {
@@ -287,21 +331,37 @@ function closeEnrollDialog() {
   selectedMemberId.value = null
 }
 
-function handleEnroll() {
+async function handleEnroll() {
   if (!selectedMemberId.value || !enrollTarget.value) return
-  const member = members.find((m) => m.id === selectedMemberId.value)
+  const member = memberList.value.find((m) => m.id === selectedMemberId.value)
   if (!member) return
-  enrollMember(selectedMemberId.value, enrollTarget.value.id)
-  addActivity('course', `会员「${member.name}」报名了课程「${enrollTarget.value.name}」`, '📚')
-  selectedMemberId.value = null
+
+  try {
+    await createEnrollment({ memberId: selectedMemberId.value, courseId: enrollTarget.value.id })
+    // 刷新报名数据
+    allEnrollments.value = await getEnrollments()
+    addActivity('course', `会员「${member.name}」报名了课程「${enrollTarget.value.name}」`, '📚')
+    selectedMemberId.value = null
+  } catch (err) {
+    toast.error('报名失败：' + (err?.response?.data?.error || err.message))
+  }
 }
 
-function handleUnenroll(member) {
+async function handleUnenroll(member) {
   if (!enrollTarget.value) return
-  unenrollMember(member.id, enrollTarget.value.id)
-  addActivity('course', `会员「${member.name}」取消了课程「${enrollTarget.value.name}」`, '📚')
-}
+  const enrollment = allEnrollments.value.find(
+    (e) => e.memberId === member.id && e.courseId === enrollTarget.value.id
+  )
+  if (!enrollment) return
 
+  try {
+    await deleteEnrollment(enrollment.id)
+    allEnrollments.value = await getEnrollments()
+    addActivity('course', `会员「${member.name}」取消了课程「${enrollTarget.value.name}」`, '📚')
+  } catch (err) {
+    toast.error('取消失败：' + (err?.response?.data?.error || err.message))
+  }
+}
 </script>
 
 <style scoped>

@@ -103,7 +103,7 @@ ul, ol {
    ============================================ */
 
 /* ----- 页面布局 ----- */
-.page { max-width: 1200px; }
+.page { max-width: 100%; }
 .page__toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
 .page__title { font-size: 22px; font-weight: 600; color: var(--text-primary); }
 .page__actions { display: flex; gap: 12px; align-items: center; }
@@ -203,3 +203,120 @@ ul, ol {
 .text-warning { color: #f59e0b; font-weight: 600; }
 .text-danger  { color: #ef4444; font-weight: 600; }
 .text-muted   { color: var(--text-muted); }
+
+/* ============================================
+   暗色模式 — 通过 [data-theme="dark"] 覆盖 CSS 变量
+   利用已有的 CSS Variables 体系，只覆盖颜色变量
+   ============================================ */
+
+[data-theme="dark"] {
+  --color-primary: #fb923c;
+  --color-primary-hover: #f97316;
+  --color-primary-light: rgba(251, 146, 60, 0.15);
+  --color-primary-glow: rgba(251, 146, 60, 0.3);
+
+  --sidebar-bg: rgba(24, 24, 42, 0.85);
+  --sidebar-text: #9ca3af;
+  --sidebar-text-active: #fb923c;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: rgba(251, 146, 60, 0.15);
+  --sidebar-active-border: #fb923c;
+
+  --header-bg: rgba(24, 24, 42, 0.75);
+  --header-backdrop: blur(16px);
+
+  --content-bg: #0f0f1a;
+  --card-bg: #1a1a2e;
+
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+
+  --border-color: #2d2d44;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* 暗色模式下特定组件的微调 */
+[data-theme="dark"] .data-table th {
+  background: #1e1e36;
+}
+[data-theme="dark"] .data-table tbody tr:hover {
+  background: #1e1e36;
+}
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #1e1e36;
+  color: var(--text-primary);
+}
+
+/* ============================================
+   响应式布局 — 移动端适配（≤ 768px）
+   ============================================ */
+
+@media (max-width: 768px) {
+  /* 表格横向滚动 */
+  .table-card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table {
+    min-width: 700px;
+  }
+
+  /* 弹窗在移动端接近全屏 */
+  .modal {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 90vh;
+    padding: 24px 20px;
+    border-radius: var(--radius-md);
+  }
+
+  /* 详情页信息网格改为单列 */
+  .info-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 表单行改为纵向排列 */
+  .form-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 页面工具栏换行 */
+  .page__toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .page__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .search-box__input {
+    width: 100%;
+  }
+
+  /* 签到页两栏改为单栏 */
+  .checkin-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 统计卡片改为单列 */
+  .stats-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 个人资料卡片改为纵向 */
+  .profile-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .profile-card__right {
+    width: 100%;
+  }
+}

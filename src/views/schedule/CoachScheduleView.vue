@@ -73,7 +73,7 @@
     </div>
 
     <!-- 底部课程列表 -->
-    <section style="max-width: 1200px; margin-top: 32px;">
+    <section style="max-width: 100%; margin-top: 32px;">
       <h2 class="section-heading">课程清单</h2>
       <div class="table-card">
         <table class="data-table">
@@ -110,13 +110,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { courses } from '@/mock/courses'
-import { coaches } from '@/mock/coaches'
+import { getCourses } from '@/api/courses'
+import { getCoaches } from '@/api/coaches'
 import { difficultyTag, formatDate, fmtDateShort } from '@/utils/helpers'
+import { toast } from '@/composables/useToast'
 
 const router = useRouter()
+const courses = ref([])
+const coaches = ref([])
+const loading = ref(true)
 
 // ===== 星期名称映射 =====
 const dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
@@ -125,7 +129,7 @@ const dayCharToNum = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 
 // ===== 教练 ID → 姓名 =====
 const coachNameMap = computed(() => {
   const map = {}
-  coaches.forEach((c) => { map[c.id] = c.name })
+  coaches.value.forEach((c) => { map[c.id] = c.name })
   return map
 })
 
@@ -194,7 +198,7 @@ function parseSchedule(scheduleStr) {
 
 // ===== 所有课程 + 解析后的排课事件 =====
 const allCourses = computed(() => {
-  return courses
+  return courses.value
     .filter((c) => c.status === 'active')
     .map((c) => ({
       ...c,
@@ -322,6 +326,19 @@ function goToday() { weekOffset.value = 0 }
 function goToCourse(id) {
   router.push(`/courses/${id}`)
 }
+
+onMounted(async () => {
+  try {
+    const [coursesData, coachesData] = await Promise.all([
+      getCourses(), getCoaches(),
+    ])
+    courses.value = coursesData
+    coaches.value = coachesData
+  } catch (err) {
+    toast.error('加载排课数据失败：' + (err?.response?.data?.error || err.message))
+  }
+  loading.value = false
+})
 </script>
 
 <style scoped>
@@ -345,7 +362,7 @@ function goToCourse(id) {
   align-items: center;
   gap: 10px;
   margin-bottom: 16px;
-  max-width: 1200px;
+  max-width: 100%;
 }
 .legend__label { font-size: 13px; color: var(--text-secondary); }
 .legend__item {
@@ -360,7 +377,7 @@ function goToCourse(id) {
 
 /* ===== 日历容器 ===== */
 .calendar-wrapper {
-  max-width: 1200px;
+  max-width: 100%;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow: hidden;

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+server/data/
+学习笔记/
+学习笔记.md
+package-lock.json

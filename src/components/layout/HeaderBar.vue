@@ -4,13 +4,25 @@
     backdrop-filter: blur() 实现半透明模糊效果
   -->
   <header class="header">
-    <!-- 左侧：当前页面标题 -->
+    <!-- 左侧：汉堡菜单 + 当前页面标题 -->
     <div class="header__left">
+      <button class="header__hamburger" @click="$emit('toggleSidebar')" title="菜单">
+        <span></span><span></span><span></span>
+      </button>
       <h1 class="header__title">{{ pageTitle }}</h1>
     </div>
 
     <!-- 右侧：操作区 -->
     <div class="header__right">
+      <!-- 主题切换 -->
+      <button
+        class="header__icon-btn"
+        :title="isDark ? '切换亮色模式' : '切换暗色模式'"
+        @click="toggleTheme"
+      >
+        <span class="header__icon">{{ isDark ? '☀️' : '🌙' }}</span>
+      </button>
+
       <!-- 通知铃铛 + 下拉面板 -->
       <div class="notify-wrapper">
         <button
@@ -84,11 +96,15 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAuth } from '@/composables/useAuth'
 import { useNotifications } from '@/composables/useNotifications'
+import { useTheme } from '@/composables/useTheme'
 import { roleLabel } from '@/utils/permissions'
+
+defineEmits(['toggleSidebar'])
 
 const route = useRoute()
 const authStore = useAuthStore()
 const { logout } = useAuth()
+const { isDark, toggleTheme } = useTheme()
 const {
   panelVisible,
   unreadCount,
@@ -375,5 +391,38 @@ function handleLogout() {
 .notify-drop-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+/* ===== 汉堡菜单按钮（移动端可见） ===== */
+.header__hamburger {
+  display: none; /* 桌面端隐藏 */
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-right: 8px;
+}
+.header__hamburger:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.header__hamburger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 1px;
+  transition: transform 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  .header__hamburger {
+    display: flex;
+  }
 }
 </style>

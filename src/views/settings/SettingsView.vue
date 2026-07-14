@@ -138,6 +138,7 @@ import { useAuthStore } from '@/stores/auth'
 import { roleLabel, canDelete } from '@/utils/permissions'
 import { changePasswordAPI } from '@/api/auth'
 import { clearAllData } from '@/utils/storage'
+import { toast } from '@/composables/useToast'
 
 const authStore = useAuthStore()
 
@@ -199,7 +200,10 @@ function calcStorageUsage() {
         totalBytes += localStorage.getItem(key).length * 2 // UTF-16
       }
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    toast.error('计算存储用量失败：' + err.message)
+    return 0
+  }
   return totalBytes
 }
 
@@ -259,7 +263,7 @@ async function handleClearData() {
 <style scoped>
 /* ===== 设置区块 ===== */
 .settings-section {
-  max-width: 720px;
+  max-width: 900px;
   margin-bottom: 24px;
 }
 
@@ -354,7 +358,7 @@ async function handleClearData() {
   gap: 16px;
 }
 .password-form .form-group {
-  max-width: 360px;
+  max-width: 400px;
 }
 .password-form__actions {
   display: flex;

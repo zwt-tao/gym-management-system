@@ -1,5 +1,5 @@
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, type Ref } from 'vue'
+import { useRouter, type Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { loginAPI, registerAPI } from '@/api/auth'
 
@@ -11,8 +11,18 @@ import { loginAPI, registerAPI } from '@/api/auth'
   登录流程：loginAPI() → axios POST /api/login → Express 服务器 → JSON 文件存储
 */
 
-export function useAuth() {
-  const router = useRouter()
+export interface UseAuthReturn {
+  login: (username: string, password: string) => Promise<void>
+  register: (formData: { username: string; password: string; nickname: string }) => Promise<void>
+  logout: () => void
+  loading: Ref<boolean>
+  error: Ref<string>
+  success: Ref<string>
+  clearMessages: () => void
+}
+
+export function useAuth(): UseAuthReturn {
+  const router: Router = useRouter()
   const authStore = useAuthStore()
 
   const loading = ref(false)
@@ -20,8 +30,13 @@ export function useAuth() {
   const success = ref('')
 
   /* 提取 API 错误消息 */
-  function getErrorMessage(err) {
-    return err?.response?.data?.error || err.message || '操作失败'
+  function getErrorMessage(err: unknown): string {
+    return (
+      (err as { response?: { data?: { error?: string } }; message?: string })?.response?.data
+        ?.error ||
+      (err as Error).message ||
+      '操作失败'
+    )
   }
 
   /*
@@ -30,7 +45,7 @@ export function useAuth() {
     2. 成功 → 存 store（token + userInfo → localStorage 持久化）
     3. 失败 → 显示错误（401 时后端返回 { error: '账号或密码错误' }）
   */
-  async function login(username, password) {
+  async function login(username: string, password: string): Promise<void> {
     error.value = ''
     loading.value = true
 
@@ -38,7 +53,7 @@ export function useAuth() {
       const result = await loginAPI(username, password)
       authStore.login(result)
       router.push('/dashboard')
-    } catch (err) {
+    } catch (err: unknown) {
       error.value = getErrorMessage(err)
     } finally {
       loading.value = false
@@ -51,7 +66,11 @@ export function useAuth() {
     2. 成功 → 显示提示，切回登录模式
     3. 失败 → 显示错误
   */
-  async function register(formData) {
+  async function register(formData: {
+    username: string
+    password: string
+    nickname: string
+  }): Promise<void> {
     error.value = ''
     success.value = ''
     loading.value = true
@@ -59,23 +78,21 @@ export function useAuth() {
     try {
       await registerAPI(formData)
       success.value = '注册成功！请使用新账号登录'
-    } catch (err) {
+    } catch (err: unknown) {
       error.value = getErrorMessage(err)
     } finally {
       loading.value = false
     }
   }
 
-  /*
-    退出流程
-  */
-  function logout() {
+  /* 退出流程 */
+  function logout(): void {
     authStore.logout()
     router.push('/login')
   }
 
   /* 清除提示信息（切换登录/注册模式时调用） */
-  function clearMessages() {
+  function clearMessages(): void {
     error.value = ''
     success.value = ''
   }

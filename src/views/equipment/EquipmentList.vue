@@ -16,7 +16,11 @@
       </div>
     </div>
 
-    <div class="table-card">
+    <!-- 加载 / 错误状态 -->
+    <div v-if="loading" class="empty-hint">加载中...</div>
+    <div v-else-if="error" class="empty-hint" style="color:#ef4444">{{ error }}</div>
+
+    <div v-else class="table-card">
       <table class="data-table">
         <thead>
           <tr>
@@ -127,8 +131,8 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { equipment } from '@/mock/equipment'
-import { addActivity } from '@/mock/activities'
+import { getEquipment, createEquipment, updateEquipment, deleteEquipment } from '@/api/equipment'
+import { addActivity } from '@/api/activities'
 import { useCrud } from '@/composables/useCrud'
 import { canCreate, canUpdate, canDelete } from '@/utils/permissions'
 
@@ -137,16 +141,21 @@ const router = useRouter()
 const {
   searchQuery, currentPage, totalPages, paginatedList,
   dialogVisible, isEditing, editingId, form,
+  loading, error,
   handleSearch, openAddDialog, openEditDialog, closeDialog,
   addItem, updateItem, deleteItem,
-} = useCrud(equipment, {
+} = useCrud({
+  getAll: () => getEquipment(),
+  create: (data) => createEquipment(data),
+  update: (id, data) => updateEquipment(id, data),
+  delete: (id) => deleteEquipment(id),
+}, {
   filter(item, q) {
     return item.name.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q)
   },
   getDefaultForm() {
     return { name: '', category: '有氧器械', brand: '', quantity: 1, purchaseDate: '', lastMaintenance: '', location: '', status: 'normal' }
   },
-  storageKey: 'equipment',
 })
 
 function goToDetail(id) {
@@ -155,19 +164,20 @@ function goToDetail(id) {
 
 import { equipmentStatusTag, equipmentStatusLabel } from '@/utils/helpers'
 
-function handleSubmit() {
+async function handleSubmit() {
+  let result
   if (isEditing.value) {
-    updateItem(editingId.value, form.value)
-    addActivity('equipment', `器材「${form.value.name}」信息已更新`, '🔧')
+    result = await updateItem(editingId.value, form.value)
+    if (result) addActivity('equipment', `器材「${form.value.name}」信息已更新`, '🔧')
   } else {
-    const item = addItem(form.value)
-    addActivity('equipment', `新器材「${item.name}」已入库（${item.quantity}台）`, '🔧')
+    result = await addItem(form.value)
+    if (result) addActivity('equipment', `新器材「${result.name}」已入库（${result.quantity}台）`, '🔧')
   }
-  closeDialog()
+  if (result) closeDialog()
 }
 
-function handleDelete(item) {
-  const removed = deleteItem(item)
+async function handleDelete(item) {
+  const removed = await deleteItem(item)
   if (removed) {
     addActivity('equipment', `器材「${removed.name}」已移除`, '🔧')
   }

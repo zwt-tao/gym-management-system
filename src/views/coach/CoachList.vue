@@ -16,7 +16,11 @@
       </div>
     </div>
 
-    <div class="table-card">
+    <!-- 加载 / 错误状态 -->
+    <div v-if="loading" class="empty-hint">加载中...</div>
+    <div v-else-if="error" class="empty-hint" style="color:#ef4444">{{ error }}</div>
+
+    <div v-else class="table-card">
       <table class="data-table">
         <thead>
           <tr>
@@ -136,8 +140,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { coaches } from '@/mock/coaches'
-import { addActivity } from '@/mock/activities'
+import { getCoaches, createCoach, updateCoach, deleteCoach } from '@/api/coaches'
+import { addActivity } from '@/api/activities'
 import { useCrud } from '@/composables/useCrud'
 import { canCreate, canUpdate, canDelete } from '@/utils/permissions'
 
@@ -147,16 +151,21 @@ const specialtiesInput = ref('')
 const {
   searchQuery, currentPage, totalPages, paginatedList,
   dialogVisible, isEditing, editingId, form,
+  loading, error,
   handleSearch, openAddDialog: _openAdd, openEditDialog: _openEdit, closeDialog,
   addItem, updateItem, deleteItem,
-} = useCrud(coaches, {
+} = useCrud({
+  getAll: () => getCoaches(),
+  create: (data) => createCoach(data),
+  update: (id, data) => updateCoach(id, data),
+  delete: (id) => deleteCoach(id),
+}, {
   filter(item, q) {
     return item.name.toLowerCase().includes(q) || item.phone.includes(q)
   },
   getDefaultForm() {
     return { name: '', phone: '', gender: 'male', specialties: [], experience: 0, certification: '', joinDate: '', status: 'active' }
   },
-  storageKey: 'coaches',
 })
 
 function goToDetail(id) {
@@ -175,20 +184,21 @@ function openEditDialog(coach) {
   specialtiesInput.value = coach.specialties.join(', ')
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   const f = { ...form.value, specialties: specialtiesInput.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean) }
+  let result
   if (isEditing.value) {
-    updateItem(editingId.value, { ...f, avatar: f.name.charAt(0) })
-    addActivity('coach', `教练「${f.name}」信息已更新`, '🏋️')
+    result = await updateItem(editingId.value, { ...f, avatar: f.name.charAt(0) })
+    if (result) addActivity('coach', `教练「${f.name}」信息已更新`, '🏋️')
   } else {
-    addItem({ ...f, avatar: f.name.charAt(0) })
-    addActivity('coach', `新教练「${f.name}」加入团队`, '🏋️')
+    result = await addItem({ ...f, avatar: f.name.charAt(0) })
+    if (result) addActivity('coach', `新教练「${f.name}」加入团队`, '🏋️')
   }
-  closeDialog()
+  if (result) closeDialog()
 }
 
-function handleDelete(coach) {
-  const removed = deleteItem(coach)
+async function handleDelete(coach) {
+  const removed = await deleteItem(coach)
   if (removed) {
     addActivity('coach', `教练「${removed.name}」已从团队中移除`, '🏋️')
   }

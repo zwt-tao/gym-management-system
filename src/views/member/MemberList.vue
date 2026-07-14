@@ -17,8 +17,12 @@
       </div>
     </div>
 
+    <!-- 加载 / 错误状态 -->
+    <div v-if="loading" class="empty-hint">加载中...</div>
+    <div v-else-if="error" class="empty-hint" style="color:#ef4444">{{ error }}</div>
+
     <!-- 数据表格 -->
-    <div class="table-card">
+    <div v-else class="table-card">
       <table class="data-table">
         <thead>
           <tr>
@@ -123,7 +127,7 @@
           </div>
           <div class="modal__btns">
             <button type="button" class="btn btn--secondary" @click="closeDialog">取消</button>
-            <button type="submit" class="btn btn--primary">{{ isEditing ? '保存修改' : '确认新增' }}</button>
+            <button type="submit" class="btn btn--primary" :disabled="loading">{{ isEditing ? '保存修改' : '确认新增' }}</button>
           </div>
         </form>
       </div>
@@ -133,46 +137,70 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { members } from '@/mock/members'
-import { addActivity } from '@/mock/activities'
+import { getMembers, createMember, updateMember, deleteMember } from '@/api/members'
+import { addActivity } from '@/api/activities'
 import { useCrud } from '@/composables/useCrud'
 import { canCreate, canUpdate, canDelete } from '@/utils/permissions'
+import { toast } from '@/composables/useToast'
+import { validatePhone, validateDateRange, validateRequired } from '@/utils/validators'
 
 const router = useRouter()
 
 const {
   searchQuery, filteredList, currentPage, totalPages, paginatedList,
   dialogVisible, isEditing, editingId, form,
+  loading, error,
   handleSearch, openAddDialog, openEditDialog, closeDialog,
   addItem, updateItem, deleteItem,
-} = useCrud(members, {
+} = useCrud({
+  getAll: () => getMembers(),
+  create: (data) => createMember(data),
+  update: (id, data) => updateMember(id, data),
+  delete: (id) => deleteMember(id),
+}, {
   filter(item, q) {
     return item.name.toLowerCase().includes(q) || item.phone.includes(q)
   },
   getDefaultForm() {
     return { name: '', phone: '', gender: 'male', membershipType: '月卡', startDate: '', endDate: '', status: 'active' }
   },
-  storageKey: 'members',
 })
 
 function goToDetail(id) {
   router.push(`/members/${id}`)
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   const f = form.value
+
+  // 表单校验
+  const requiredCheck = validateRequired(f, [
+    { key: 'name', label: '姓名' },
+    { key: 'phone', label: '手机号' },
+    { key: 'startDate', label: '开卡日期' },
+    { key: 'endDate', label: '到期日期' },
+  ])
+  if (!requiredCheck.valid) { toast.warning(requiredCheck.message); return }
+
+  const phoneCheck = validatePhone(f.phone)
+  if (!phoneCheck.valid) { toast.warning(phoneCheck.message); return }
+
+  const dateCheck = validateDateRange(f.startDate, f.endDate)
+  if (!dateCheck.valid) { toast.warning(dateCheck.message); return }
+
+  let result
   if (isEditing.value) {
-    updateItem(editingId.value, { ...f, avatar: f.name.charAt(0) })
-    addActivity('member', `会员「${f.name}」信息已更新`, '👤')
+    result = await updateItem(editingId.value, { ...f, avatar: f.name.charAt(0) })
+    if (result) addActivity('member', `会员「${f.name}」信息已更新`, '👤')
   } else {
-    addItem({ ...f, joinDate: f.startDate, avatar: f.name.charAt(0) })
-    addActivity('member', `新增会员「${f.name}」，办理了${f.membershipType}`, '👤')
+    result = await addItem({ ...f, joinDate: f.startDate, avatar: f.name.charAt(0) })
+    if (result) addActivity('member', `新增会员「${f.name}」，办理了${f.membershipType}`, '👤')
   }
-  closeDialog()
+  if (result) closeDialog()
 }
 
-function handleDelete(member) {
-  const removed = deleteItem(member)
+async function handleDelete(member) {
+  const removed = await deleteItem(member)
   if (removed) {
     addActivity('member', `会员「${removed.name}」已被删除`, '👤')
   }

@@ -3,13 +3,23 @@ import cors from 'cors'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import jwt from 'jsonwebtoken'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.join(__dirname, 'data')
 
+const JWT_SECRET = process.env.JWT_SECRET || 'gym_fitness_pro_secret_2026'
+const JWT_EXPIRES_IN = '7d'
+
 const app = express()
 app.use(cors())
 app.use(express.json())
+
+// 生产环境：托管前端构建产物
+const DIST_DIR = path.join(__dirname, '..', 'dist')
+if (fs.existsSync(DIST_DIR)) {
+  app.use(express.static(DIST_DIR))
+}
 
 // ================================================
 // JSON 文件存储工具
@@ -140,6 +150,49 @@ const stores = {
 }
 
 // ================================================
+// JWT 鉴权中间件
+// ================================================
+
+/*
+  验证请求头中的 Bearer token：
+  1. 从 Authorization header 中提取 token
+  2. 使用 jsonwebtoken 库验证签名和过期时间
+  3. 验证通过 → 将解析出的用户信息挂到 req.user 上，继续处理
+  4. 验证失败 → 返回 401
+
+  白名单路径（无需鉴权）：
+  - POST /api/login    → 登录
+  - POST /api/register → 注册
+*/
+function verifyToken(req, res, next) {
+  // 白名单路径跳过鉴权（req.path 是相对挂载点 /api 的路径）
+  const whiteList = ['/login', '/register']
+  if (whiteList.includes(req.path)) {
+    return next()
+  }
+
+  const authHeader = req.headers.authorization
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: '未登录，请先登录' })
+  }
+
+  const token = authHeader.split(' ')[1]
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET)
+    req.user = decoded // { id, username, role, iat, exp }
+    next()
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: '登录已过期，请重新登录' })
+    }
+    return res.status(401).json({ error: '无效的登录凭证' })
+  }
+}
+
+// 全局应用鉴权中间件（在所有 /api 路由之前）
+app.use('/api', verifyToken)
+
+// ================================================
 // 通用 CRUD 路由工厂
 // ================================================
 
@@ -223,8 +276,14 @@ app.post('/api/login', (req, res) => {
   if (!user) {
     return res.status(401).json({ error: '账号或密码错误' })
   }
+  // 生成真实 JWT（payload 包含用户标识信息，签名防篡改）
+  const token = jwt.sign(
+    { id: user.id, username: user.username, role: user.role },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN },
+  )
   res.json({
-    token: 'mock_token_' + user.id + '_' + Date.now(),
+    token,
     userInfo: {
       id: user.id,
       username: user.username,
@@ -303,6 +362,15 @@ app.post('/api/reset', (req, res) => {
 function getDefaultFor(name) {
   const map = { users: defaultUsers, members: defaultMembers, coaches: defaultCoaches, courses: defaultCourses, equipment: defaultEquipment, enrollments: defaultEnrollments, attendances: defaultAttendances, activities: defaultActivities }
   return map[name] || []
+}
+
+// 生产环境 SPA fallback：不匹配 API 的请求返回 index.html（Vue Router history 模式）
+if (fs.existsSync(DIST_DIR)) {
+  app.get('*', (req, res) => {
+    // 跳过 API 路径
+    if (req.path.startsWith('/api/')) return
+    res.sendFile(path.join(DIST_DIR, 'index.html'))
+  })
 }
 
 const PORT = process.env.PORT || 3000

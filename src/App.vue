@@ -1,7 +1,9 @@
 <template>
   <router-view />
+  <ToastContainer />
 </template>
 
 <script setup>
-// 根组件 — 只负责渲染当前路由对应的页面
+import ToastContainer from '@/components/ToastContainer.vue'
+// 根组件 — 渲染当前路由页面 + 全局 Toast 通知容器
 </script>

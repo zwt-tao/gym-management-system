@@ -3,7 +3,7 @@
     <!-- 健身大图背景（和仪表盘风格统一） -->
     <img
       class="login-page__bg-img"
-      src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&q=80"
+      src="/images/hero-bg.jpg"
       alt=""
     />
     <div class="login-page__overlay"></div>

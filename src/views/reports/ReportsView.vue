@@ -129,13 +129,21 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { members } from '@/mock/members'
-import { coaches } from '@/mock/coaches'
-import { courses } from '@/mock/courses'
-import { equipment } from '@/mock/equipment'
-import { attendances } from '@/mock/attendances'
+import { ref, computed, onMounted } from 'vue'
+import { getMembers } from '@/api/members'
+import { getCoaches } from '@/api/coaches'
+import { getCourses } from '@/api/courses'
+import { getEquipment } from '@/api/equipment'
+import { getAttendances } from '@/api/attendances'
 import { exportCSV, exportAllCSV } from '@/utils/export'
+import { toast } from '@/composables/useToast'
+
+const members = ref([])
+const coaches = ref([])
+const courses = ref([])
+const equipment = ref([])
+const attendances = ref([])
+const loading = ref(true)
 
 // ===== 通用列定义 =====
 
@@ -193,13 +201,13 @@ const attendanceColumns = [
 // ===== 教练 ID → 姓名映射（用于课程报表） =====
 const coachNameMap = computed(() => {
   const map = {}
-  coaches.forEach((c) => { map[c.id] = c.name })
+  coaches.value.forEach((c) => { map[c.id] = c.name })
   return map
 })
 
 // ===== 器材总数 =====
 const totalEquipCount = computed(() => {
-  return equipment.reduce((sum, e) => sum + (e.quantity || 0), 0)
+  return equipment.value.reduce((sum, e) => sum + (e.quantity || 0), 0)
 })
 
 // ===== 签到日期筛选 =====
@@ -210,13 +218,9 @@ const dateRange = ref({
 })
 
 const filteredAttendances = computed(() => {
-  let list = [...attendances]
-  if (dateRange.value.start) {
-    list = list.filter((a) => a.date >= dateRange.value.start)
-  }
-  if (dateRange.value.end) {
-    list = list.filter((a) => a.date <= dateRange.value.end)
-  }
+  let list = [...attendances.value]
+  if (dateRange.value.start) list = list.filter((a) => a.date >= dateRange.value.start)
+  if (dateRange.value.end) list = list.filter((a) => a.date <= dateRange.value.end)
   return list.sort((a, b) => b.checkInTime.localeCompare(a.checkInTime))
 })
 
@@ -233,19 +237,19 @@ function todayTag() {
 }
 
 function exportMembers() {
-  exportCSV(`会员报表_${todayTag()}`, memberColumns, members)
+  exportCSV(`会员报表_${todayTag()}`, memberColumns, members.value)
 }
 
 function exportCoaches() {
-  exportCSV(`教练报表_${todayTag()}`, coachColumns, coaches)
+  exportCSV(`教练报表_${todayTag()}`, coachColumns, coaches.value)
 }
 
 function exportCourses() {
-  exportCSV(`课程报表_${todayTag()}`, courseColumns, courses)
+  exportCSV(`课程报表_${todayTag()}`, courseColumns, courses.value)
 }
 
 function exportEquipment() {
-  exportCSV(`器材报表_${todayTag()}`, equipmentColumns, equipment)
+  exportCSV(`器材报表_${todayTag()}`, equipmentColumns, equipment.value)
 }
 
 function exportAttendances() {
@@ -254,19 +258,31 @@ function exportAttendances() {
 
 function exportAll() {
   exportAllCSV(`综合报表_${todayTag()}`, {
-    '会员数据': { columns: memberColumns, data: members },
-    '教练数据': { columns: coachColumns, data: coaches },
-    '课程数据': { columns: courseColumns, data: courses },
-    '器材数据': { columns: equipmentColumns, data: equipment },
+    '会员数据': { columns: memberColumns, data: members.value },
+    '教练数据': { columns: coachColumns, data: coaches.value },
+    '课程数据': { columns: courseColumns, data: courses.value },
+    '器材数据': { columns: equipmentColumns, data: equipment.value },
     '签到数据': { columns: attendanceColumns, data: filteredAttendances.value },
   })
 }
+
+onMounted(async () => {
+  try {
+    const [m, c, cs, e, a] = await Promise.all([
+      getMembers(), getCoaches(), getCourses(), getEquipment(), getAttendances(),
+    ])
+    members.value = m; coaches.value = c; courses.value = cs; equipment.value = e; attendances.value = a
+  } catch (err) {
+    toast.error('加载报表数据失败：' + (err?.response?.data?.error || err.message))
+  }
+  loading.value = false
+})
 </script>
 
 <style scoped>
 /* ===== 报表区块 ===== */
 .report-section {
-  max-width: 800px;
+  max-width: 1000px;
   margin-bottom: 20px;
 }
 

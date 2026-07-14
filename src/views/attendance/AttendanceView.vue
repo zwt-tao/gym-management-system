@@ -38,8 +38,11 @@
             />
           </div>
 
+          <!-- 加载中 -->
+          <div v-if="dataLoading" class="empty-hint">加载中...</div>
+
           <!-- 搜索结果 -->
-          <div v-if="memberSearch.trim() && searchedMembers.length > 0" class="member-results">
+          <div v-else-if="memberSearch.trim() && searchedMembers.length > 0" class="member-results">
             <div
               v-for="m in searchedMembers"
               :key="m.id"
@@ -75,7 +78,8 @@
       <div class="checkin-right">
         <div class="panel">
           <h3 class="panel__title">📋 今日签到记录</h3>
-          <div v-if="todayList.length === 0" class="empty-hint">暂无签到记录</div>
+          <div v-if="dataLoading" class="empty-hint">加载中...</div>
+          <div v-else-if="todayList.length === 0" class="empty-hint">暂无签到记录</div>
           <div class="checkin-list" v-else>
             <div
               v-for="record in todayList"
@@ -93,12 +97,8 @@
                 </span>
               </div>
               <div class="checkin-item__right">
-                <span v-if="record.checkOutTime" class="checkin-item__tag checkin-item__tag--out">
-                  已签退
-                </span>
-                <span v-else class="checkin-item__tag checkin-item__tag--in">
-                  在场
-                </span>
+                <span v-if="record.checkOutTime" class="checkin-item__tag checkin-item__tag--out">已签退</span>
+                <span v-else class="checkin-item__tag checkin-item__tag--in">在场</span>
                 <button
                   v-if="!record.checkOutTime && canUpdate('attendance')"
                   class="action-btn action-btn--delete"
@@ -116,19 +116,13 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { members } from '@/mock/members'
-import { addActivity } from '@/mock/activities'
-import {
-  attendances,
-  checkIn,
-  checkOut,
-  getTodayAttendances,
-  getTodayTotal,
-  getCurrentInGym,
-  isInGym,
-} from '@/mock/attendances'
+import { ref, computed, onMounted } from 'vue'
+import { getMembers } from '@/api/members'
+import { getAttendances, createAttendance, updateAttendance } from '@/api/attendances'
+import { addActivity } from '@/api/activities'
 import { canCreate, canUpdate } from '@/utils/permissions'
+import { todayStr, nowStr } from '@/utils/helpers'
+import { toast } from '@/composables/useToast'
 
 /* 今天日期展示 */
 const todayDisplay = computed(() => {
@@ -137,10 +131,28 @@ const todayDisplay = computed(() => {
   return `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekNames[now.getDay()]}`
 })
 
+/* 数据 */
+const membersList = ref([])
+const attendancesList = ref([])
+const dataLoading = ref(true)
+
 /* 统计数据 */
-const todayTotal = computed(() => getTodayTotal())
-const currentInGym = computed(() => getCurrentInGym())
-const todayList = computed(() => getTodayAttendances())
+const today = todayStr()
+const todayList = computed(() =>
+  attendancesList.value
+    .filter((a) => a.date === today)
+    .sort((a, b) => b.checkInTime.localeCompare(a.checkInTime))
+)
+const todayTotal = computed(() => todayList.value.length)
+const currentInGym = computed(() =>
+  attendancesList.value.filter((a) => !a.checkOutTime).length
+)
+
+function isInGym(memberId) {
+  return attendancesList.value.some(
+    (a) => a.memberId === memberId && a.date === today && !a.checkOutTime
+  )
+}
 
 /* 会员搜索 */
 const memberSearch = ref('')
@@ -152,29 +164,55 @@ function searchMembers() {
     searchedMembers.value = []
     return
   }
-  searchedMembers.value = members
+  searchedMembers.value = membersList.value
     .filter((m) => m.name.toLowerCase().includes(q) || m.phone.includes(q))
-    .slice(0, 8)   // 最多显示 8 条，避免列表过长
+    .slice(0, 8)
 }
 
 /* 签到操作 */
-function doCheckIn(member) {
-  const record = checkIn(member.id, member.name)
-  if (record) {
+async function doCheckIn(member) {
+  try {
+    await createAttendance({
+      memberId: member.id,
+      memberName: member.name,
+      date: today,
+      checkInTime: nowStr(),
+      checkOutTime: null,
+    })
+    // 刷新签到数据
+    attendancesList.value = await getAttendances()
     addActivity('attendance', `会员「${member.name}」签到入场`, '✅')
     memberSearch.value = ''
     searchedMembers.value = []
+  } catch (err) {
+    toast.error('签到失败：' + (err?.response?.data?.error || err.message))
   }
 }
 
 /* 签退操作 */
-function doCheckOut(record) {
+async function doCheckOut(record) {
   if (!confirm(`确认「${record.memberName}」签退离场？`)) return
-  const ok = checkOut(record.id)
-  if (ok) {
+  try {
+    await updateAttendance(record.id, { checkOutTime: nowStr() })
+    attendancesList.value = await getAttendances()
     addActivity('attendance', `会员「${record.memberName}」签退离场`, '👋')
+  } catch (err) {
+    toast.error('签退失败：' + (err?.response?.data?.error || err.message))
   }
 }
+
+onMounted(async () => {
+  try {
+    const [membersData, attendancesData] = await Promise.all([
+      getMembers(), getAttendances(),
+    ])
+    membersList.value = membersData
+    attendancesList.value = attendancesData
+  } catch (err) {
+    toast.error('加载签到数据失败：' + (err?.response?.data?.error || err.message))
+  }
+  dataLoading.value = false
+})
 </script>
 
 <style scoped>

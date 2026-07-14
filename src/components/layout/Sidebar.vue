@@ -1,5 +1,20 @@
 <template>
-  <aside class="sidebar">
+  <!-- 移动端遮罩层 -->
+  <Teleport to="body">
+    <div
+      v-if="mobileOpen"
+      class="sidebar-mobile-overlay"
+      @click="$emit('close')"
+    ></div>
+  </Teleport>
+
+  <aside
+    class="sidebar"
+    :class="{
+      'sidebar--mobile-open': mobileOpen,
+      'sidebar--collapsed': collapsed,
+    }"
+  >
     <!-- Logo 区域 -->
     <div class="sidebar__brand">
       <div class="sidebar__logo">
@@ -22,6 +37,7 @@
         :to="item.path"
         class="sidebar__nav-item"
         active-class="sidebar__nav-item--active"
+        @click="onNavClick"
       >
         <span class="sidebar__nav-icon">{{ item.icon }}</span>
         <span class="sidebar__nav-label">{{ item.label }}</span>
@@ -47,6 +63,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useAuth } from '@/composables/useAuth'
 import { getNavItems } from '@/utils/permissions'
 
+defineProps({
+  mobileOpen: { type: Boolean, default: false },
+  collapsed: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['close'])
+
 const authStore = useAuthStore()
 const { logout } = useAuth()
 
@@ -56,6 +79,11 @@ const { logout } = useAuth()
   切换账号后菜单自动更新
 */
 const navItems = computed(() => getNavItems())
+
+function onNavClick() {
+  // 移动端点击导航后关闭侧边栏
+  emit('close')
+}
 
 function handleLogout() {
   logout()
@@ -82,6 +110,12 @@ function handleLogout() {
   left: 0;
   top: 0;
   z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+/* 折叠状态 */
+.sidebar--collapsed {
+  transform: translateX(-100%);
 }
 
 /* ===== Logo 品牌区 ===== */
@@ -225,5 +259,30 @@ function handleLogout() {
 .sidebar__user-role {
   font-size: 11px;
   color: #8b8b9e;
+}
+
+/* ===== 移动端遮罩 ===== */
+.sidebar-mobile-overlay {
+  display: none; /* 桌面端隐藏 */
+}
+
+/* ===== 响应式：移动端 ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .sidebar--mobile-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .sidebar-mobile-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+  }
 }
 </style>

@@ -1,21 +1,14 @@
 <template>
   <div class="detail" v-if="coach">
-    <button class="back-btn" @click="router.push('/coaches')">
-      ← 返回教练列表
-    </button>
+    <button class="back-btn" @click="router.push('/coaches')">← 返回教练列表</button>
 
-    <!-- ===== 教练基本信息卡片 ===== -->
     <div class="profile-card">
       <div class="profile-card__left">
         <div class="profile-avatar">{{ coach.avatar }}</div>
         <div class="profile-basic">
           <h2 class="profile-name">{{ coach.name }}</h2>
-          <span :class="['tag', coach.gender === 'male' ? 'tag--blue' : 'tag--pink']">
-            {{ coach.gender === 'male' ? '男' : '女' }}
-          </span>
-          <span :class="['tag', coach.status === 'active' ? 'tag--green' : 'tag--gray']">
-            {{ coach.status === 'active' ? '在职' : '离职' }}
-          </span>
+          <span :class="['tag', coach.gender === 'male' ? 'tag--blue' : 'tag--pink']">{{ coach.gender === 'male' ? '男' : '女' }}</span>
+          <span :class="['tag', coach.status === 'active' ? 'tag--green' : 'tag--gray']">{{ coach.status === 'active' ? '在职' : '离职' }}</span>
         </div>
       </div>
       <div class="profile-card__right">
@@ -23,193 +16,132 @@
       </div>
     </div>
 
-    <!-- ===== 详细信息网格 ===== -->
     <div class="info-grid">
       <div class="info-card">
         <h3 class="info-card__title">👤 基本信息</h3>
-        <div class="info-row">
-          <span class="info-row__label">手机号</span>
-          <span class="info-row__value">{{ coach.phone }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">性别</span>
-          <span class="info-row__value">{{ coach.gender === 'male' ? '男' : '女' }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">入职日期</span>
-          <span class="info-row__value">{{ coach.joinDate }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">教龄</span>
-          <span class="info-row__value highlight">{{ coach.experience }} 年</span>
-        </div>
+        <div class="info-row"><span class="info-row__label">手机号</span><span class="info-row__value">{{ coach.phone }}</span></div>
+        <div class="info-row"><span class="info-row__label">性别</span><span class="info-row__value">{{ coach.gender === 'male' ? '男' : '女' }}</span></div>
+        <div class="info-row"><span class="info-row__label">入职日期</span><span class="info-row__value">{{ coach.joinDate }}</span></div>
+        <div class="info-row"><span class="info-row__label">教龄</span><span class="info-row__value highlight">{{ coach.experience }} 年</span></div>
       </div>
-
       <div class="info-card">
         <h3 class="info-card__title">📜 专业资质</h3>
-        <div class="info-row">
-          <span class="info-row__label">认证证书</span>
-          <span class="info-row__value highlight">{{ coach.certification }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">擅长领域</span>
-          <span class="info-row__value">
-            <span v-for="s in coach.specialties" :key="s" class="specialty-tag">{{ s }}</span>
-          </span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">负责课程</span>
-          <span class="info-row__value highlight">{{ coachCourses.length }} 门</span>
-        </div>
-        <div class="info-row">
-          <span class="info-row__label">学员总数</span>
-          <span class="info-row__value highlight">{{ totalStudents }} 人</span>
-        </div>
+        <div class="info-row"><span class="info-row__label">认证证书</span><span class="info-row__value highlight">{{ coach.certification }}</span></div>
+        <div class="info-row"><span class="info-row__label">擅长领域</span><span class="info-row__value"><span v-for="s in coach.specialties" :key="s" class="specialty-tag">{{ s }}</span></span></div>
+        <div class="info-row"><span class="info-row__label">负责课程</span><span class="info-row__value highlight">{{ coachCourses.length }} 门</span></div>
+        <div class="info-row"><span class="info-row__label">学员总数</span><span class="info-row__value highlight">{{ totalStudents }} 人</span></div>
       </div>
     </div>
 
-    <!-- ===== 负责课程 ===== -->
     <div class="info-card">
       <h3 class="info-card__title">📚 负责课程（{{ coachCourses.length }} 门）</h3>
-      <div v-if="coachCourses.length === 0" class="empty-hint">该教练暂未负责任何课程</div>
+      <div v-if="relLoading" class="empty-hint">加载中...</div>
+      <div v-else-if="coachCourses.length === 0" class="empty-hint">该教练暂未负责任何课程</div>
       <table class="course-table" v-else>
         <thead>
-          <tr>
-            <th>课程名称</th>
-            <th>时间安排</th>
-            <th>难度</th>
-            <th>报名人数</th>
-            <th>状态</th>
-          </tr>
+          <tr><th>课程名称</th><th>时间安排</th><th>难度</th><th>报名人数</th><th>状态</th></tr>
         </thead>
         <tbody>
           <tr v-for="c in coachCourses" :key="c.id">
             <td class="course-name-cell">{{ c.name }}</td>
             <td>{{ c.schedule }}</td>
-            <td>
-              <span :class="['tag', difficultyTag(c.difficulty)]">
-                {{ c.difficulty }}
-              </span>
-            </td>
+            <td><span :class="['tag', difficultyTag(c.difficulty)]">{{ c.difficulty }}</span></td>
             <td>
               <div class="enroll-bar">
                 <span>{{ c.enrolledCount }} / {{ c.maxStudents }}</span>
-                <div class="enroll-bar__track">
-                  <div
-                    class="enroll-bar__fill"
-                    :style="{ width: (c.enrolledCount / c.maxStudents * 100) + '%' }"
-                    :class="c.enrolledCount >= c.maxStudents ? 'enroll-bar__fill--full' : ''"
-                  ></div>
-                </div>
+                <div class="enroll-bar__track"><div class="enroll-bar__fill" :style="{ width: (c.enrolledCount / c.maxStudents * 100) + '%' }" :class="c.enrolledCount >= c.maxStudents ? 'enroll-bar__fill--full' : ''"></div></div>
               </div>
             </td>
-            <td>
-              <span :class="['tag', c.status === 'active' ? 'tag--green' : 'tag--gray']">
-                {{ c.status === 'active' ? '开课中' : '已停课' }}
-              </span>
-            </td>
+            <td><span :class="['tag', c.status === 'active' ? 'tag--green' : 'tag--gray']">{{ c.status === 'active' ? '开课中' : '已停课' }}</span></td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- 教练不存在 -->
-  <div class="detail" v-else>
+  <div class="detail" v-else-if="!loading">
     <button class="back-btn" @click="router.push('/coaches')">← 返回教练列表</button>
-    <div class="empty-state">
-      <span class="empty-state__icon">🔍</span>
-      <p>教练不存在或已离职</p>
-    </div>
+    <div class="empty-state"><span class="empty-state__icon">🔍</span><p>教练不存在或已离职</p></div>
   </div>
+
+  <div class="detail" v-else><div class="empty-hint">加载中...</div></div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { coaches } from '@/mock/coaches'
-import { courses } from '@/mock/courses'
-import { getEnrollmentsByCourse } from '@/mock/enrollments'
+import { getCoachById } from '@/api/coaches'
+import { getCourses } from '@/api/courses'
+import { getEnrollments } from '@/api/enrollments'
+import { difficultyTag } from '@/utils/helpers'
+import { toast } from '@/composables/useToast'
 
 const route = useRoute()
 const router = useRouter()
 
+const coach = ref(null)
+const loading = ref(true)
+const relLoading = ref(false)
+const coachCourses = ref([])
+const totalStudents = ref(0)
+
 const coachId = computed(() => Number(route.params.id))
-const coach = computed(() => coaches.find((c) => c.id === coachId.value) || null)
 
-/* 该教练负责的所有课程 */
-const coachCourses = computed(() => {
-  if (!coach.value) return []
-  return courses
-    .filter((c) => c.coachId === coachId)
-    .map((c) => ({
-      ...c,
-      enrolledCount: getEnrollmentsByCourse(c.id).length,
-    }))
+onMounted(async () => {
+  try {
+    coach.value = await getCoachById(coachId.value)
+  } catch (err) {
+    toast.error('加载教练信息失败：' + (err?.response?.data?.error || err.message))
+    coach.value = null
+  }
+  loading.value = false
+
+  if (coach.value) {
+    relLoading.value = true
+    try {
+      const [coursesData, enrollmentsData] = await Promise.all([
+        getCourses(), getEnrollments(),
+      ])
+      const myCourses = coursesData.filter((c) => c.coachId === coachId.value)
+      coachCourses.value = myCourses.map((c) => ({
+        ...c,
+        enrolledCount: enrollmentsData.filter((e) => e.courseId === c.id).length,
+      }))
+      const memberIds = new Set()
+      myCourses.forEach((c) => {
+        enrollmentsData.filter((e) => e.courseId === c.id).forEach((e) => memberIds.add(e.memberId))
+      })
+      totalStudents.value = memberIds.size
+    } catch (err) {
+      toast.error('加载教练课程数据失败：' + (err?.response?.data?.error || err.message))
+    }
+    relLoading.value = false
+  }
 })
-
-/* 该教练所有课程的去重学员总数 */
-const totalStudents = computed(() => {
-  const memberIds = new Set()
-  coachCourses.value.forEach((c) => {
-    getEnrollmentsByCourse(c.id).forEach((e) => memberIds.add(e.memberId))
-  })
-  return memberIds.size
-})
-
-import { difficultyTag } from '@/utils/helpers'
 </script>
 
 <style scoped>
 .detail { max-width: 1000px; }
-
-/* ===== 顶部个人信息卡片 ===== */
-.profile-card {
-  display: flex; justify-content: space-between; align-items: center;
-  background: var(--card-bg); border-radius: var(--radius-lg);
-  padding: 28px 32px; margin-bottom: 20px;
-  box-shadow: var(--shadow-sm);
-}
+.profile-card { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
 .profile-card__left { display: flex; align-items: center; gap: 20px; }
-.profile-avatar {
-  width: 72px; height: 72px; border-radius: 18px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #fff; font-size: 28px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
-}
+.profile-avatar { width: 72px; height: 72px; border-radius: 18px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3); }
 .profile-basic { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .profile-name { font-size: 24px; font-weight: 700; }
 .profile-card__right { display: flex; gap: 10px; }
-
-/* ===== 信息网格 ===== */
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-.info-card {
-  background: var(--card-bg); border-radius: var(--radius-md);
-  padding: 24px; box-shadow: var(--shadow-sm);
-}
+.info-card { background: var(--card-bg); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); }
 .info-card__title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
 .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; flex-wrap: wrap; gap: 8px; }
 .info-row:last-child { border-bottom: none; }
 .info-row__label { font-size: 14px; color: var(--text-secondary); }
 .info-row__value { font-size: 14px; font-weight: 500; }
 .highlight { color: #6366f1; font-weight: 600; }
-
-.specialty-tag {
-  display: inline-block; padding: 2px 8px;
-  background: #eef2ff; color: #4f46e5;
-  border-radius: 4px; font-size: 12px; font-weight: 500;
-  margin-right: 6px; margin-bottom: 4px;
-}
-
-/* ===== 课程表格 ===== */
+.specialty-tag { display: inline-block; padding: 2px 8px; background: #eef2ff; color: #4f46e5; border-radius: 4px; font-size: 12px; font-weight: 500; margin-right: 6px; margin-bottom: 4px; }
 .course-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .course-table th, .course-table td { padding: 12px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--border-color); }
 .course-table th { background: #f9fafb; font-weight: 600; color: var(--text-secondary); font-size: 13px; }
 .course-table tbody tr:hover { background: #fafbfc; }
 .course-name-cell { font-weight: 500; color: var(--text-primary); }
-
-/* ===== 报名进度条 ===== */
 .enroll-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .enroll-bar__track { flex: 1; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; min-width: 60px; }
 .enroll-bar__fill { height: 100%; background: #6366f1; border-radius: 3px; transition: width var(--transition-normal); }
