@@ -8,7 +8,10 @@ import { useAuthStore } from '@/stores/auth'
 */
 const request = axios.create({
   // 有了真实后端时，把这里改成后端地址即可
-  baseURL: 'http://localhost:3000',
+  // No baseURL — all API paths already start with /api/
+  // Dev: Vite proxy forwards /api → localhost:3000
+  // Prod: Express serves both static files and API on same origin
+  baseURL: '',
   // 超时时间：10 秒没响应就报错
   timeout: 10000,
 })

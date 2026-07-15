@@ -9,8 +9,6 @@ export default [
     ignores: [
       'node_modules/',
       'dist/',
-      '学习笔记/',
-      '学习笔记.md',
       'server/data/',
     ],
   },

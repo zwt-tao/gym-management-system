@@ -3,8 +3,6 @@ dist/
 .git/
 .gitignore
 .vscode/
-学习笔记/
-学习笔记.md
 *.md
 !README.md
 e2e/

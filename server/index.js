@@ -366,7 +366,7 @@ function getDefaultFor(name) {
 
 // 生产环境 SPA fallback：不匹配 API 的请求返回 index.html（Vue Router history 模式）
 if (fs.existsSync(DIST_DIR)) {
-  app.get('*', (req, res) => {
+  app.use((req, res) => {
     // 跳过 API 路径
     if (req.path.startsWith('/api/')) return
     res.sendFile(path.join(DIST_DIR, 'index.html'))

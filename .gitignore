@@ -33,5 +33,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# 学习笔记
+学习笔记.md
+学习笔记/
+
 # 后端运行时数据
 server/data
