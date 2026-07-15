@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url'
 import jwt from 'jsonwebtoken'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DATA_DIR = path.join(__dirname, 'data')
+// 数据目录：Render 生产环境通过环境变量 DATA_DIR 指向持久化磁盘
+// 本地开发未设置此变量时，默认使用 server/data/
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'gym_fitness_pro_secret_2026'
 const JWT_EXPIRES_IN = '7d'
